@@ -229,8 +229,8 @@ async function getDetector() {
   if (detector) return detector;
   let Cls = null;
   try { if (window.BarcodeDetector) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes('ean_13')) Cls = window.BarcodeDetector; } } catch (e) {}
-  if (!Cls && window.barcodeDetectorPolyfill) Cls = window.barcodeDetectorPolyfill.BarcodeDetectorPolyfill;
-  if (!Cls) throw new Error('no detector');
+  if (!Cls) { try { if (typeof barcodeDetectorPolyfill !== 'undefined') Cls = barcodeDetectorPolyfill.BarcodeDetectorPolyfill; } catch (e) {} }
+  if (!Cls) throw new Error(typeof zbarWasm === 'undefined' ? '인식 프로그램 파일을 못 받았어요(인터넷/차단 확인)' : '인식 프로그램이 준비되지 않았어요');
   detector = new Cls({ formats: ['ean_13'] });
   return detector;
 }
@@ -252,7 +252,7 @@ async function tick() {
 }
 async function toggleScan() {
   if (loopOn) { stopCam(); return; }
-  try { await getDetector(); } catch (e) { toast('인식 기능을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요'); return; }
+  try { await getDetector(); } catch (e) { toast((e && e.message) ? e.message : '인식 기능을 불러오지 못했어요. 새로고침해 주세요'); return; }
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
