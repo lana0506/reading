@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>독서기록</title>
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--tx:#1d2327;--sub:#6b7280;--line:#e2e5e9;--k0:#2f7fd1;--k1:#e07b39;--ok:#2f8f5b;--warn:#f2b705}
+@media (prefers-color-scheme: dark){:root{--bg:#15181b;--card:#1f2428;--tx:#eceff1;--sub:#9aa4ad;--line:#2f363c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;font-size:16px;padding-bottom:110px}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+header h1{font-size:18px;margin:0}
+button{font:inherit;color:inherit}
+.gear{background:none;border:0;font-size:22px;padding:6px}
+.row{display:flex;gap:8px;padding:0 12px 8px;flex-wrap:wrap}
+.seg{flex:1;min-width:0;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;text-align:center}
+.seg.on.c0{background:var(--k0);border-color:var(--k0);color:#fff}
+.seg.on.c1{background:var(--k1);border-color:var(--k1);color:#fff}
+.seg.on.g{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.dt{display:flex;align-items:center;gap:8px;padding:0 14px 8px;color:var(--sub);font-size:14px}
+.dt input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+#camwrap{margin:0 12px 8px}
+#reader{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:0}
+#scanBtn{width:100%;padding:16px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-weight:700;font-size:17px}
+#scanBtn.stop{background:#8a8f94}
+.flash{animation:fl .35s}
+@keyframes fl{from{box-shadow:0 0 0 6px var(--ok)}to{box-shadow:0 0 0 0 transparent}}
+.sub{display:flex;justify-content:space-between;align-items:center;padding:6px 16px;color:var(--sub);font-size:14px}
+.linkbtn{background:none;border:0;color:var(--k0);font-size:14px;padding:4px}
+.card{margin:0 12px 8px;padding:10px 12px;background:var(--card);border-radius:12px;border-left:6px solid var(--k0)}
+.card.c1{border-left-color:var(--k1)}
+.card .top{display:flex;justify-content:space-between;color:var(--sub);font-size:13px}
+.card .x{background:none;border:0;font-size:20px;line-height:1;padding:0 4px;color:var(--sub)}
+.card input.t{width:100%;font:inherit;font-weight:600;border:0;border-bottom:1px solid var(--line);padding:6px 0;background:transparent;color:var(--tx)}
+.card .opts{display:flex;gap:6px;margin-top:8px}
+.card select,.card input.p{flex:1;min-width:0;font:inherit;font-size:15px;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.card input.p{max-width:84px}
+.need{border-color:var(--warn)!important;background:rgba(242,183,5,.12)!important}
+.load{color:var(--sub);padding:8px 0}
+#save{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#saveBtn{width:100%;padding:16px;border-radius:12px;border:0;background:var(--tx);color:var(--bg);font-weight:700;font-size:17px}
+#saveBtn:disabled{opacity:.35}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:.95}
+#setup{margin:12px;padding:14px;background:var(--card);border-radius:12px}
+#setup input{width:100%;font:inherit;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+#setup button{padding:12px 18px;border-radius:10px;border:0;background:var(--tx);color:var(--bg);font-weight:700}
+.note{color:var(--sub);font-size:13px;padding:6px 16px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>📚 독서기록</h1><button class="gear" id="gear" aria-label="설정">⚙</button></header>
+
+<div id="setup" class="hide">
+  <b>처음 한 번만 연결해 주세요</b>
+  <div class="note" style="padding:6px 0">웹앱 주소와 비밀단어는 구글 Apps Script에서 만든 값입니다. 이 기기에만 저장됩니다.</div>
+  웹앱 주소<input id="inUrl" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off" autocorrect="off">
+  비밀단어<input id="inTok" type="password" autocapitalize="off" autocorrect="off">
+  <button id="inSave">연결</button>
+</div>
+
+<div id="main" class="hide">
+  <div class="row" id="kids"></div>
+  <div class="row" id="gubuns"></div>
+  <div class="dt">날짜 <input type="date" id="date"></div>
+  <div id="camwrap">
+    <div id="reader"></div>
+    <button id="scanBtn">📷 스캔 시작</button>
+  </div>
+  <div class="sub"><span id="cnt">대기 0권</span><span><button class="linkbtn" id="manual">＋ 바코드 없는 책</button></span></div>
+  <div id="list"></div>
+  <div class="note" id="credit"></div>
+</div>
+
+<div id="save"><button id="saveBtn" disabled>저장</button></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const LS = window.localStorage;
+let cfg = null;
+let items = [];
+try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
+let cur = { child: LS.getItem('rec_child') || '', gubun: LS.getItem('rec_gubun') || '' };
+let scanner = null, lastCode = '', lastAt = 0, audio = null, usedAladin = false;
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+function today() { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 10); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800); }
+function persist() { LS.setItem('rec_pending', JSON.stringify(items)); updateBar(); }
+function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h >>> 0); }
+function beep(freq) {
+  try { if (!audio) return; const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = freq || 880; g.gain.value = 0.15; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.09); } catch (e) {}
+}
+function validIsbn(c) {
+  if (!/^97[89]\d{10}$/.test(c)) return false;
+  let s = 0; for (let i = 0; i < 12; i++) s += (+c[i]) * (i % 2 ? 3 : 1);
+  return (10 - s % 10) % 10 === +c[12];
+}
+
+async function api(action, data) {
+  const r = await fetch(LS.getItem('rec_url'), {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ token: LS.getItem('rec_token'), action }, data || {}))
+  });
+  return r.json();
+}
+
+function showSetup() { $('#setup').classList.remove('hide'); $('#main').classList.add('hide'); $('#inUrl').value = LS.getItem('rec_url') || ''; }
+$('#gear').onclick = showSetup;
+$('#inSave').onclick = () => {
+  LS.setItem('rec_url', $('#inUrl').value.trim()); LS.setItem('rec_token', $('#inTok').value.trim());
+  $('#inTok').value = ''; init();
+};
+
+async function init() {
+  if (!LS.getItem('rec_url') || !LS.getItem('rec_token')) { showSetup(); return; }
+  try {
+    const c = await api('config');
+    if (c.error) { toast(c.error === 'auth' ? '비밀단어가 맞지 않아요' : '연결 오류: ' + c.error); showSetup(); return; }
+    cfg = c;
+  } catch (e) { toast('연결할 수 없어요. 주소와 인터넷을 확인해 주세요'); showSetup(); return; }
+  $('#setup').classList.add('hide'); $('#main').classList.remove('hide');
+  if (!cfg.names.includes(cur.child)) cur.child = cfg.names[0];
+  if (!cfg.gubun.includes(cur.gubun)) cur.gubun = cfg.gubun.includes('영어책') ? '영어책' : cfg.gubun[0];
+  $('#date').value = today();
+  drawControls(); render();
+}
+
+function drawControls() {
+  const k = $('#kids'); k.innerHTML = '';
+  cfg.names.forEach((n, i) => {
+    const b = document.createElement('button'); b.className = 'seg c' + i + (n === cur.child ? ' on' : ''); b.textContent = n;
+    b.onclick = () => { cur.child = n; LS.setItem('rec_child', n); drawControls(); }; k.appendChild(b);
+  });
+  const g = $('#gubuns'); g.innerHTML = '';
+  cfg.gubun.forEach(n => {
+    const b = document.createElement('button'); b.className = 'seg g' + (n === cur.gubun ? ' on' : ''); b.textContent = n;
+    b.onclick = () => { cur.gubun = n; LS.setItem('rec_gubun', n); drawControls(); }; g.appendChild(b);
+  });
+}
+
+function opt(sel, list, value, ph) {
+  sel.innerHTML = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = ph; sel.appendChild(o0);
+  list.forEach(x => { const o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o); });
+  sel.value = list.includes(value) ? value : '';
+}
+function card(it) {
+  const idx = Math.max(0, cfg.names.indexOf(it.child));
+  const el = document.createElement('div'); el.className = 'card c' + idx; el.dataset.id = it.id;
+  const top = document.createElement('div'); top.className = 'top';
+  top.innerHTML = '<span></span><button class="x" aria-label="삭제">×</button>';
+  top.firstChild.textContent = it.child + ' · ' + it.gubun;
+  top.lastChild.onclick = () => { items = items.filter(x => x.id !== it.id); el.remove(); persist(); };
+  el.appendChild(top);
+  if (it.state === 'loading') { const l = document.createElement('div'); l.className = 'load'; l.textContent = '책 정보 찾는 중…'; el.appendChild(l); return el; }
+  const t = document.createElement('input'); t.className = 't'; t.placeholder = '제목을 입력하세요'; t.value = it.title;
+  t.oninput = () => { it.title = t.value; persist(); }; el.appendChild(t);
+  const o = document.createElement('div'); o.className = 'opts';
+  const lv = document.createElement('select'); opt(lv, cfg.levels, it.level, '단계');
+  const mark = () => lv.classList.toggle('need', !lv.value); mark();
+  lv.onchange = () => { it.level = lv.value; mark(); persist(); }; o.appendChild(lv);
+  if (it.gubun === '영어책') {
+    const kd = document.createElement('select'); opt(kd, cfg.kinds, it.kind, '종류');
+    kd.onchange = () => { it.kind = kd.value; persist(); }; o.appendChild(kd);
+  }
+  const p = document.createElement('input'); p.className = 'p'; p.type = 'number'; p.inputMode = 'numeric'; p.placeholder = '쪽'; p.value = it.pages || '';
+  p.oninput = () => { it.pages = p.value; persist(); }; o.appendChild(p);
+  el.appendChild(o);
+  return el;
+}
+function render() {
+  const l = $('#list'); l.innerHTML = ''; items.forEach(it => l.appendChild(card(it))); updateBar();
+}
+function updateCard(it) {
+  const old = document.querySelector('.card[data-id="' + it.id + '"]'); if (old) old.replaceWith(card(it));
+}
+function updateBar() {
+  $('#cnt').textContent = '대기 ' + items.length + '권';
+  const b = $('#saveBtn'); b.disabled = !items.length || items.some(i => i.state === 'loading');
+  b.textContent = items.length ? '저장 (' + items.length + '권)' : '저장';
+  $('#credit').innerHTML = usedAladin ? '도서 DB 제공: <a href="https://www.aladin.co.kr" target="_blank" rel="noopener">알라딘 인터넷서점</a>' : '';
+}
+
+async function lookup(it) {
+  try {
+    const r = await api('lookup', { isbn: it.isbn });
+    if (r.found) {
+      it.title = r.title || ''; it.pages = r.pages || ''; it.level = r.level || ''; it.kind = r.kind || '';
+      if (r.source === 'aladin') usedAladin = true;
+    }
+    it.state = 'done';
+  } catch (e) { it.state = 'miss'; }
+  persist(); updateCard(it);
+}
+function addItem(isbn) {
+  const it = { id: uid(), isbn, child: cur.child, gubun: cur.gubun, title: '', pages: '', level: '', kind: '', state: isbn ? 'loading' : 'done' };
+  items.unshift(it); persist(); render();
+  if (isbn) lookup(it);
+}
+$('#manual').onclick = () => addItem('');
+
+function onScan(code) {
+  const now = Date.now();
+  if (code === lastCode && now - lastAt < 3000) { lastAt = now; return; }
+  lastCode = code; lastAt = now;
+  if (!validIsbn(code)) { toast('책 바코드(978/979로 시작)가 아니에요'); return; }
+  if (items.some(i => i.isbn === code && i.child === cur.child && i.gubun === cur.gubun)) { beep(300); toast('이미 목록에 있어요'); return; }
+  beep(880); const r = $('#reader'); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+  addItem(code);
+}
+async function toggleScan() {
+  const btn = $('#scanBtn');
+  if (scanner) { try { await scanner.stop(); scanner.clear(); } catch (e) {} scanner = null; btn.textContent = '📷 스캔 시작'; btn.classList.remove('stop'); return; }
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+  scanner = new Html5Qrcode('reader', { formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+  try {
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 110 } }, onScan, () => {});
+    btn.textContent = '■ 스캔 멈춤'; btn.classList.add('stop');
+  } catch (e) { scanner = null; toast('카메라를 켤 수 없어요. 사파리 설정에서 카메라를 허용해 주세요'); }
+}
+$('#scanBtn').onclick = toggleScan;
+
+$('#saveBtn').onclick = async () => {
+  if (!items.length) return;
+  if (items.some(i => !i.title.trim())) { toast('제목이 비어 있는 책이 있어요'); return; }
+  const b = $('#saveBtn'); b.disabled = true; b.textContent = '저장 중…';
+  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), level: i.level, kind: i.kind, pages: i.pages }));
+  try {
+    const r = await api('save', { batch: hash(JSON.stringify(payload)), items: payload });
+    if (r.error) { toast(r.error === 'full' ? '시트 줄이 가득 찼어요 (사용법 참고)' : '저장 오류: ' + r.error); }
+    else { items = []; persist(); render(); toast(r.duplicate ? '이미 저장된 내용이에요' : r.saved + '권 저장했어요'); }
+  } catch (e) { toast('저장하지 못했어요. 목록은 그대로 남아 있어요'); }
+  updateBar();
+};
+
+init();
+</script>
+</body>
+</html>
