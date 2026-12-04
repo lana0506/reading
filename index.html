@@ -21,7 +21,12 @@ button{font:inherit;color:inherit}
 .dt{display:flex;align-items:center;gap:8px;padding:0 14px 8px;color:var(--sub);font-size:14px}
 .dt input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
 #camwrap{margin:0 12px 8px}
-#reader{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:0}
+#camBox{position:relative;border-radius:12px;overflow:hidden;background:#000;margin-bottom:6px}
+#cam{width:100%;display:block;max-height:44vh;object-fit:cover}
+.guide{position:absolute;left:8%;right:8%;top:50%;height:2px;background:rgba(255,60,60,.85)}
+.alt{display:flex;gap:6px;margin-top:8px;align-items:center}
+.alt input[type=text]{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.alt button,.alt label{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
 #scanBtn{width:100%;padding:16px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-weight:700;font-size:17px}
 #scanBtn.stop{background:#8a8f94}
 .flash{animation:fl .35s}
@@ -66,8 +71,14 @@ button{font:inherit;color:inherit}
   <div class="row" id="gubuns"></div>
   <div class="dt">날짜 <input type="date" id="date"></div>
   <div id="camwrap">
-    <div id="reader"></div>
+    <div id="camBox" class="hide"><video id="cam" playsinline muted autoplay></video><div class="guide"></div></div>
+    <div class="note" id="scanMsg" style="padding:0 0 6px"></div>
     <button id="scanBtn">📷 스캔 시작</button>
+    <div class="alt">
+      <input type="text" id="isbnIn" inputmode="numeric" maxlength="13" placeholder="바코드 숫자 13자리 직접 입력">
+      <button id="isbnBtn">추가</button>
+      <label>📷 사진<input type="file" id="photoIn" accept="image/*" capture="environment" hidden></label>
+    </div>
   </div>
   <div class="sub"><span id="cnt">대기 0권</span><span><button class="linkbtn" id="manual">＋ 바코드 없는 책</button></span></div>
   <div id="list"></div>
@@ -77,7 +88,8 @@ button{font:inherit;color:inherit}
 <div id="save"><button id="saveBtn" disabled>저장</button></div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.24/dist/index.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
@@ -85,7 +97,7 @@ let cfg = null;
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
 let cur = { child: LS.getItem('rec_child') || '', gubun: LS.getItem('rec_gubun') || '' };
-let scanner = null, lastCode = '', lastAt = 0, audio = null, usedAladin = false;
+let lastCode = '', lastAt = 0, audio = null, usedAladin = false;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 function today() { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 10); }
@@ -209,20 +221,63 @@ function onScan(code) {
   lastCode = code; lastAt = now;
   if (!validIsbn(code)) { toast('책 바코드(978/979로 시작)가 아니에요'); return; }
   if (items.some(i => i.isbn === code && i.child === cur.child && i.gubun === cur.gubun)) { beep(300); toast('이미 목록에 있어요'); return; }
-  beep(880); const r = $('#reader'); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+  beep(880); const r = $('#camBox'); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
   addItem(code);
 }
+let stream = null, detector = null, loopOn = false, frames = 0;
+async function getDetector() {
+  if (detector) return detector;
+  let Cls = null;
+  try { if (window.BarcodeDetector) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes('ean_13')) Cls = window.BarcodeDetector; } } catch (e) {}
+  if (!Cls && window.barcodeDetectorPolyfill) Cls = window.barcodeDetectorPolyfill.BarcodeDetectorPolyfill;
+  if (!Cls) throw new Error('no detector');
+  detector = new Cls({ formats: ['ean_13'] });
+  return detector;
+}
+function stopCam() {
+  loopOn = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('#cam').srcObject = null; $('#camBox').classList.add('hide'); $('#scanMsg').textContent = '';
+  const btn = $('#scanBtn'); btn.textContent = '📷 스캔 시작'; btn.classList.remove('stop');
+}
+async function tick() {
+  if (!loopOn) return;
+  const v = $('#cam');
+  if (v.readyState >= 2 && v.videoWidth > 0) {
+    try { frames++; const r = await detector.detect(v); if (r && r.length) onScan(String(r[0].rawValue)); }
+    catch (e) { $('#scanMsg').textContent = '인식 오류: ' + (e && e.message ? e.message : e); }
+    if (loopOn && frames % 5 === 0) $('#scanMsg').textContent = '인식 중… 바코드를 가운데 빨간 줄에 맞춰 주세요 (' + frames + ')';
+  }
+  setTimeout(tick, 150);
+}
 async function toggleScan() {
-  const btn = $('#scanBtn');
-  if (scanner) { try { await scanner.stop(); scanner.clear(); } catch (e) {} scanner = null; btn.textContent = '📷 스캔 시작'; btn.classList.remove('stop'); return; }
+  if (loopOn) { stopCam(); return; }
+  try { await getDetector(); } catch (e) { toast('인식 기능을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요'); return; }
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
-  scanner = new Html5Qrcode('reader', { formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
   try {
-    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 110 } }, onScan, () => {});
-    btn.textContent = '■ 스캔 멈춤'; btn.classList.add('stop');
-  } catch (e) { scanner = null; toast('카메라를 켤 수 없어요. 사파리 설정에서 카메라를 허용해 주세요'); }
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { toast('카메라를 켤 수 없어요. 사파리 설정에서 카메라를 허용해 주세요'); return; }
+  const v = $('#cam'); v.srcObject = stream;
+  try { await v.play(); } catch (e) {}
+  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+  $('#camBox').classList.remove('hide');
+  const btn = $('#scanBtn'); btn.textContent = '■ 스캔 멈춤'; btn.classList.add('stop');
+  loopOn = true; frames = 0; tick();
 }
 $('#scanBtn').onclick = toggleScan;
+$('#isbnBtn').onclick = () => {
+  const c = $('#isbnIn').value.replace(/\D/g, '');
+  if (!validIsbn(c)) { toast('13자리 ISBN(978/979로 시작)이 아니에요'); return; }
+  $('#isbnIn').value = ''; lastCode = ''; onScan(c);
+};
+$('#photoIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    await getDetector(); toast('사진 읽는 중…');
+    const r = await detector.detect(f);
+    if (r && r.length) { lastCode = ''; onScan(String(r[0].rawValue)); } else toast('바코드를 못 찾았어요. 더 밝고 가깝게 찍어 보세요');
+  } catch (err) { toast('사진을 읽지 못했어요'); }
+};
 
 $('#saveBtn').onclick = async () => {
   if (!items.length) return;
