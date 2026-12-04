@@ -171,6 +171,12 @@ function card(it) {
   if (it.state === 'loading') { const l = document.createElement('div'); l.className = 'load'; l.textContent = '책 정보 찾는 중…'; el.appendChild(l); return el; }
   const t = document.createElement('input'); t.className = 't'; t.placeholder = '제목을 입력하세요'; t.value = it.title;
   t.oninput = () => { it.title = t.value; persist(); }; el.appendChild(t);
+  const ap = document.createElement('div'); ap.className = 'opts';
+  const au = document.createElement('input'); au.className = 't'; au.placeholder = '작가'; au.value = it.author || '';
+  au.oninput = () => { it.author = au.value; persist(); }; ap.appendChild(au);
+  const pu = document.createElement('input'); pu.className = 't'; pu.placeholder = '출판사'; pu.value = it.publisher || '';
+  pu.oninput = () => { it.publisher = pu.value; persist(); }; ap.appendChild(pu);
+  el.appendChild(ap);
   const o = document.createElement('div'); o.className = 'opts';
   const lv = document.createElement('select'); opt(lv, cfg.levels, it.level, '단계');
   const mark = () => lv.classList.toggle('need', !lv.value); mark();
@@ -201,7 +207,7 @@ async function lookup(it) {
   try {
     const r = await api('lookup', { isbn: it.isbn });
     if (r.found) {
-      it.title = r.title || ''; it.pages = r.pages || ''; it.level = r.level || ''; it.kind = r.kind || '';
+      it.title = r.title || ''; it.author = r.author || ''; it.publisher = r.publisher || ''; it.pages = r.pages || ''; it.level = r.level || ''; it.kind = r.kind || '';
       if (r.source === 'aladin') usedAladin = true;
     }
     it.state = 'done';
@@ -209,7 +215,7 @@ async function lookup(it) {
   persist(); updateCard(it);
 }
 function addItem(isbn) {
-  const it = { id: uid(), isbn, child: cur.child, gubun: cur.gubun, title: '', pages: '', level: '', kind: '', state: isbn ? 'loading' : 'done' };
+  const it = { id: uid(), isbn, child: cur.child, gubun: cur.gubun, title: '', author: '', publisher: '', pages: '', level: '', kind: '', state: isbn ? 'loading' : 'done' };
   items.unshift(it); persist(); render();
   if (isbn) lookup(it);
 }
@@ -283,7 +289,7 @@ $('#saveBtn').onclick = async () => {
   if (!items.length) return;
   if (items.some(i => !i.title.trim())) { toast('제목이 비어 있는 책이 있어요'); return; }
   const b = $('#saveBtn'); b.disabled = true; b.textContent = '저장 중…';
-  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), level: i.level, kind: i.kind, pages: i.pages }));
+  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: i.pages }));
   try {
     const r = await api('save', { batch: hash(JSON.stringify(payload)), items: payload });
     if (r.error) { toast(r.error === 'full' ? '시트 줄이 가득 찼어요 (사용법 참고)' : '저장 오류: ' + r.error); }
