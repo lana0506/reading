@@ -225,7 +225,9 @@ function onScan(code) {
   const now = Date.now();
   if (code === lastCode && now - lastAt < 3000) { lastAt = now; return; }
   lastCode = code; lastAt = now;
-  if (!validIsbn(code)) { toast('책 바코드(978/979로 시작)가 아니에요'); return; }
+  if (!validIsbn(code)) {
+    toast(/^97[89]\d{10}$/.test(code) ? '숫자를 잘못 읽었어요. 다시 비춰 주세요' : '책 바코드(978/979로 시작)가 아니에요'); return;
+  }
   if (items.some(i => i.isbn === code && i.child === cur.child && i.gubun === cur.gubun)) { beep(300); toast('이미 목록에 있어요'); return; }
   beep(880); const r = $('#camBox'); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
   addItem(code);
