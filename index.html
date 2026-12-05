@@ -188,6 +188,13 @@ nav button.on{color:var(--ok);font-weight:700}
 .pres .tt{font-weight:700;line-height:1.35}
 .pres .ss{color:var(--sub);font-size:13px;margin:2px 0 4px}
 .pres .add{margin-top:8px;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+#recent{padding:0 12px 6px}#recent .rh{color:var(--sub);font-size:13px;margin:2px 0 6px}
+#recent .rc{display:inline-block;margin:0 6px 6px 0;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.tmrow,.rtrow,.rgrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.tmrow input{width:56px;font:inherit;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-align:center}
+.tmrow button,.rtrow button{border:1px solid var(--line);background:var(--bg);padding:7px 9px;border-radius:8px;font-size:13px;font-weight:600;color:var(--tx)}
+.rtrow button{font-size:20px;padding:4px 8px;opacity:.45}.rtrow button.on{opacity:1;border-color:var(--tx);background:var(--card)}
+.dtl{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:13px;color:var(--sub)}.dtl div{padding:2px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 90px);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center;z-index:30}
 #toast.show{opacity:.95}
 </style>
@@ -229,6 +236,7 @@ nav button.on{color:var(--ok);font-weight:700}
     </div>
     </div>
     <div class="sub"><span id="cnt">대기 0권</span><span><button class="linkbtn" id="manual">＋ 바코드 없는 책</button></span></div>
+    <div id="recent"></div>
     <div id="list"></div>
   </div>
 
@@ -271,7 +279,7 @@ nav button.on{color:var(--ok);font-weight:700}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v17';
+const APP_VER = 'app v20';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -528,7 +536,10 @@ function drawControls() {
     b.onclick = () => { cur.child = n; LS.setItem('rec_child', n); drawControls(); }; k.appendChild(b);
   });
   const sr = $('#stat'); sr.innerHTML = '';
-  [['done', '✅ 다 읽음'], ['ing', '📖 읽는 중']].forEach(([k, lb]) => {
+  const isL = cur.gubun === '집중듣기', isF = cur.gubun === '흘려듣기';
+  if (isF) cur.status = 'done';
+  sr.classList.toggle('hide', isF);
+  (isL ? [['done', '✅ 1권 다 들음'], ['ing', '🎧 듣는 중']] : [['done', '✅ 다 읽음'], ['ing', '📖 읽는 중']]).forEach(([k, lb]) => {
     const b = el('button', 'seg ' + (k === 'ing' ? 'g' : 'c0') + (cur.status === k ? ' on' : ''), lb);
     if (k === 'ing' && cur.status === k) b.style.cssText = 'background:#8e5bd0;border-color:#8e5bd0;color:#fff';
     b.onclick = () => { cur.status = k; drawControls(); }; sr.appendChild(b);
@@ -538,11 +549,28 @@ function drawControls() {
     const b = el('button', 'seg g' + (n === cur.gubun ? ' on' : ''), n);
     b.onclick = () => { cur.gubun = n; LS.setItem('rec_gubun', n); drawControls(); }; g.appendChild(b);
   });
+  drawRecent();
 }
 function opt(sel, list, value, ph) {
   sel.innerHTML = ''; const o0 = el('option', '', ph); o0.value = ''; sel.appendChild(o0);
   list.forEach(x => { const o = el('option', '', x); o.value = x; sel.appendChild(o); });
   sel.value = list.includes(value) ? value : '';
+}
+const rcCache = {};
+async function drawRecent() {
+  const box = $('#recent'); if (!box) return; box.innerHTML = '';
+  if (cur.gubun !== '흘려듣기' || !cur.child) return;
+  const key = cur.child, paint = () => {
+    box.innerHTML = ''; const L = rcCache[key] || []; if (!L.length) return;
+    box.appendChild(el('div', 'rh', '※ 최근 흘려듣기 목록 (누르면 담겨요)'));
+    L.forEach(x => { const b = el('button', 'rc', (x.level ? '[' + x.level + '] ' : '') + x.title); b.onclick = () => addPre(x); box.appendChild(b); });
+  };
+  paint();
+  try { const r = await api('recent', { child: cur.child, gubun: '흘려듣기' }); if (r && r.items) { rcCache[key] = r.items; if (cur.gubun === '흘려듣기' && cur.child === key) paint(); } } catch (e) {}
+}
+function addPre(x) {
+  const it = { id: uid(), isbn: x.isbn || '', child: cur.child, gubun: cur.gubun, title: x.title, author: x.author || '', publisher: x.publisher || '', pages: x.pages || '', level: x.level || '', kind: x.kind || '', status: 'done', state: 'done', min: x.min || 0, found: false };
+  items.unshift(it); persist(); render();
 }
 function card(it) {
   const idx = kidIdx(it.child);
@@ -587,17 +615,43 @@ function card(it) {
     b.onclick = () => { it.status = k; persist(); updateCard(it); }; sg.appendChild(b);
   });
   c.appendChild(sg);
-  if (it.status === 'ing') {
-    const mine = (it.ing || []).find(x => x.name === it.child);
+  const L = it.gubun === '집중듣기', F = it.gubun === '흘려듣기';
+  const mine = (it.ing || []).find(x => x.name === it.child);
+  if (F) { sg.remove(); it.status = 'done'; }
+  if (L) { sg.querySelectorAll('button').forEach(b => { b.textContent = b.classList.contains('d') ? '✅ 1권 다 들음' : '🎧 듣는 중'; }); }
+  if (!F && (L || it.status === 'ing')) {
     if (it.from == null || it.from === '') it.from = mine && mine.pos ? mine.pos + 1 : 1;
+    if (L && (it.to == null || it.to === '') && it.pages) it.to = it.pages;
     const pr = el('div', 'opts'); pr.style.marginTop = '8px';
-    pr.appendChild(el('span', 'ss', '읽은 쪽'));
+    pr.appendChild(el('span', 'ss', L ? '들은 쪽' : '읽은 쪽'));
     const f = el('input', 'p'); f.type = 'number'; f.inputMode = 'numeric'; f.placeholder = '시작'; f.value = it.from; f.oninput = () => { it.from = f.value; persist(); }; pr.appendChild(f);
     pr.appendChild(el('span', 'ss', '~'));
     const e = el('input', 'p'); e.type = 'number'; e.inputMode = 'numeric'; e.placeholder = '끝'; e.value = it.to || ''; e.oninput = () => { it.to = e.value; persist(); }; pr.appendChild(e);
     pr.appendChild(el('span', 'ss', '쪽'));
     c.appendChild(pr);
-    if (mine && mine.pos) c.appendChild(el('div', 'note', '지난번에 ' + mine.pos + '쪽까지 읽었어요'));
+    if (mine && mine.pos) c.appendChild(el('div', 'note', '지난번에 ' + mine.pos + '쪽까지 ' + (L ? '들었어요' : '읽었어요')));
+  }
+  if (L || F) {
+    const tr = el('div', 'tmrow'); const hI = el('input'), mI = el('input');
+    [hI, mI].forEach(x => { x.type = 'number'; x.inputMode = 'numeric'; x.min = 0; });
+    const sync = () => { const t = Number(it.min) || 0; hI.value = t >= 60 ? Math.floor(t / 60) : ''; mI.value = t ? t % 60 : ''; };
+    const upd = () => { it.min = (Number(hI.value) || 0) * 60 + (Number(mI.value) || 0); persist(); };
+    hI.oninput = upd; mI.oninput = upd; sync();
+    tr.appendChild(hI); tr.appendChild(el('span', 'ss', '시간')); tr.appendChild(mI); tr.appendChild(el('span', 'ss', '분'));
+    [[1, '1분'], [5, '5분'], [15, '15분'], [30, '30분'], [60, '1시간']].forEach(([m, lb]) => { const b = el('button', '', lb); b.onclick = () => { it.min = (Number(it.min) || 0) + m; persist(); sync(); }; tr.appendChild(b); });
+    const z = el('button', '', '정정'); z.onclick = () => { it.min = 0; persist(); sync(); }; tr.appendChild(z);
+    c.appendChild(tr);
+  }
+  const rt = el('div', 'rtrow'); rt.appendChild(el('span', 'ss', '평가'));
+  [[5, '😍'], [4, '😊'], [3, '🙂'], [2, '😕'], [1, '😠']].forEach(([v, ic]) => { const b = el('button', it.rate === v ? 'on' : '', ic); b.title = v + '점'; b.onclick = () => { it.rate = it.rate === v ? 0 : v; persist(); rt.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && it.rate === v)); }; rt.appendChild(b); });
+  c.appendChild(rt);
+  if (L && (it.isbn || it.title)) {
+    const dt = el('div', 'dtl'); c.appendChild(dt);
+    api('detail', { isbn: it.isbn, title: it.title, author: it.author, gubun: it.gubun }).then(r => {
+      const A = (r && r.items) || []; if (!A.length) return;
+      dt.appendChild(el('div', '', '🎧 세부기록 (' + A.length + '건)'));
+      A.slice(0, 8).forEach(x => dt.appendChild(el('div', '', x.date.slice(2).replace(/-/g, '.') + ' · ' + x.child + ' · ' + (x.from ? x.from + '~' + (x.from + x.pages - 1) + '쪽' : (x.pages ? x.pages + '쪽' : '')) + (x.min ? ' · ' + x.min + '분' : '') + (x.rate ? ' · ' + '★'.repeat(x.rate) : '') + (x.part ? ' (듣는 중)' : ''))));
+    }).catch(() => {});
   }
   return c;
 }
@@ -618,7 +672,7 @@ async function lookup(it) {
   persist(); updateCard(it);
 }
 function addItem(isbn) {
-  const it = { id: uid(), isbn, child: cur.child, gubun: cur.gubun, title: '', author: '', publisher: '', pages: '', level: '', kind: '', status: cur.status, state: isbn ? 'loading' : 'done' };
+  const it = { id: uid(), isbn, child: cur.child, gubun: cur.gubun, title: '', author: '', publisher: '', pages: '', level: '', kind: '', status: cur.gubun === '흘려듣기' ? 'done' : cur.status, state: isbn ? 'loading' : 'done' };
   items.unshift(it); persist(); render();
   if (isbn) lookup(it);
 }
@@ -717,7 +771,7 @@ $('#saveBtn').onclick = async () => {
   if (!items.length) return;
   if (items.some(i => !i.title.trim())) { toast('제목이 비어 있는 책이 있어요'); return; }
   const b = $('#saveBtn'); b.disabled = true; b.textContent = '저장 중…';
-  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: i.pages, status: i.status === 'ing' ? 'ing' : 'done', to: i.status === 'ing' ? (Number(i.to) || 0) : 0 }));
+  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: (i.gubun === '집중듣기' && i.status !== 'ing' && Number(i.from) > 0 && Number(i.to) >= Number(i.from)) ? (Number(i.to) - Number(i.from) + 1) : i.pages, span: (Number(i.from) > 0 && Number(i.to) >= Number(i.from)) ? (Number(i.to) - Number(i.from) + 1) : 0, from: Number(i.from) || 0, min: Number(i.min) || 0, rate: i.rate || 0, status: i.status === 'ing' && i.gubun !== '흘려듣기' ? 'ing' : 'done', to: i.status === 'ing' ? (Number(i.to) || 0) : 0 }));
   try {
     const r = await api('save', { batch: hash(JSON.stringify(payload)), items: payload });
     if (r.error) toast('저장 오류: ' + r.error);
@@ -876,11 +930,11 @@ function recs(d, kid, period) {
   const out = [];
   if (period === 'today' || period === 'week') {
     const src = (period === 'today' ? d.tod : d.wk)[kid] || {};
-    Object.keys(src).forEach(g => Object.keys(src[g]).forEach(lv => out.push({ g: g, lv: lv, m: '', n: src[g][lv][0], p: src[g][lv][1] })));
+    Object.keys(src).forEach(g => Object.keys(src[g]).forEach(lv => out.push({ g: g, lv: lv, m: '', n: src[g][lv][0], p: src[g][lv][1], t: src[g][lv][2] || 0 })));
     return out;
   }
   const src = d.byMonth[kid] || {};
-  Object.keys(src).forEach(g => Object.keys(src[g]).forEach(lv => Object.keys(src[g][lv]).forEach(m => out.push({ g: g, lv: lv, m: m, n: src[g][lv][m][0], p: src[g][lv][m][1] }))));
+  Object.keys(src).forEach(g => Object.keys(src[g]).forEach(lv => Object.keys(src[g][lv]).forEach(m => out.push({ g: g, lv: lv, m: m, n: src[g][lv][m][0], p: src[g][lv][m][1], t: src[g][lv][m][2] || 0 }))));
   return out;
 }
 function drawStats() {
@@ -917,28 +971,30 @@ function drawStats() {
   ['전체'].concat(present).forEach(g => { const b = el('button', st.g === g ? 'on' : '', g); b.onclick = () => { st.g = g; drawStats(); }; gp.appendChild(b); });
   if (present.length) B.appendChild(gp);
   const sel = st.g === '전체' ? rows : rows.filter(r => r.g === st.g);
-  let N = 0, P = 0; const byG = {}, byL = {};
-  sel.forEach(r => { N += r.n; P += r.p; (byG[r.g] = byG[r.g] || [0, 0]); byG[r.g][0] += r.n; byG[r.g][1] += r.p; (byL[r.lv] = byL[r.lv] || [0, 0]); byL[r.lv][0] += r.n; byL[r.lv][1] += r.p; });
+  let N = 0, P = 0, T = 0; const byG = {}, byL = {};
+  sel.forEach(r => { N += r.n; P += r.p; T += r.t || 0; (byG[r.g] = byG[r.g] || [0, 0]); byG[r.g][0] += r.n; byG[r.g][1] += r.p; (byL[r.lv] = byL[r.lv] || [0, 0]); byL[r.lv][0] += r.n; byL[r.lv][1] += r.p; });
   const title = { today: '오늘', week: '이번 주 (' + d.week[0].slice(5).replace('-', '/') + '~' + d.week[1].slice(5).replace('-', '/') + ')', month: '이번 달', ay: st.ay + '학년도', all: '전체 기간' }[st.period];
   const sm1 = el('div', 'sum');
   sm1.appendChild(el('div', 'sm', title + (st.g === '전체' ? '' : ' · ' + st.g)));
-  const big = el('div', 'big'); big.innerHTML = N.toLocaleString() + '<small> 권</small> &nbsp;' + P.toLocaleString() + '<small> 쪽</small>'; sm1.appendChild(big);
+  const big = el('div', 'big'); big.innerHTML = N.toLocaleString() + '<small> 권</small> &nbsp;' + P.toLocaleString() + '<small> 쪽</small>' + (T ? ' &nbsp;' + T.toLocaleString() + '<small> 분</small>' : ''); sm1.appendChild(big);
   if (st.g === '전체' && Object.keys(byG).length) sm1.appendChild(el('div', 'sm', d.gubun.filter(g => byG[g]).map(g => g + ' ' + byG[g][0].toLocaleString() + '권').join(' · ')));
   if (!N) sm1.appendChild(el('div', 'sm', '이 기간에 읽은 책이 없어요.'));
   B.appendChild(sm1);
   // 학년도: 잠수네처럼 단계 × 월 표
-  if (st.period === 'ay' && sel.length) {
-    const unit = st.unit || 'n', ix = unit === 'n' ? 'n' : 'p';
-    const months = []; for (let i = 0; i < 12; i++) { const mo = ((sm - 1 + i) % 12) + 1; months.push([mo, (st.ay + (mo < sm ? 1 : 0)) + '-' + pad2(mo)]); }
+  if ((st.period === 'ay' || st.period === 'all') && sel.length) {
+    const hasT = sel.some(r => r.t > 0); let unit = st.unit || 'n'; if (unit === 't' && !hasT) unit = 'n'; const ix = unit;
+    const isAll = st.period === 'all', months = [];
+    if (isAll) { ays.slice().reverse().forEach(y => months.push([y, String(y)])); }
+    else for (let i = 0; i < 12; i++) { const mo = ((sm - 1 + i) % 12) + 1; months.push([mo, (st.ay + (mo < sm ? 1 : 0)) + '-' + pad2(mo)]); }
     const cell = {}, rt = {}, ct = {}; let gt = 0;
-    sel.forEach(r => { const v = r[ix]; (cell[r.lv] = cell[r.lv] || {})[r.m] = (cell[r.lv][r.m] || 0) + v; rt[r.lv] = (rt[r.lv] || 0) + v; ct[r.m] = (ct[r.m] || 0) + v; gt += v; });
+    sel.forEach(r => { const v = r[ix], mk = isAll ? String(ayOf(r.m, sm)) : r.m; (cell[r.lv] = cell[r.lv] || {})[mk] = (cell[r.lv][mk] || 0) + v; rt[r.lv] = (rt[r.lv] || 0) + v; ct[mk] = (ct[mk] || 0) + v; gt += v; });
     const lvs = (d.levels || []).concat(Object.keys(rt).filter(l => l && (d.levels || []).indexOf(l) < 0)).concat(['']).filter(l => rt[l]).reverse();
     const blk = el('div', 'blk mx');
-    const hh = el('div', 'mxh'); hh.appendChild(el('h3', '', (st.g === '전체' ? '' : st.g + ' ') + '단계별 보기'));
-    const ut = el('div', 'ut'); [['n', '권수'], ['p', '쪽수']].forEach(([k, lb]) => { const b = el('button', unit === k ? 'on' : '', lb); b.onclick = () => { st.unit = k; drawStats(); }; ut.appendChild(b); });
+    const hh = el('div', 'mxh'); hh.appendChild(el('h3', '', (st.g === '전체' ? '' : st.g + ' ') + '단계별 보기' + (isAll ? ' (학년도별)' : '')));
+    const ut = el('div', 'ut'); [['n', '권수'], ['p', '쪽수']].concat(hasT ? [['t', '시간(분)']] : []).forEach(([k, lb]) => { const b = el('button', unit === k ? 'on' : '', lb); b.onclick = () => { st.unit = k; drawStats(); }; ut.appendChild(b); });
     hh.appendChild(ut); blk.appendChild(hh);
     const sc = el('div', 'mxs'); const tb = el('table', 'mxt');
-    const f = v => v ? String(v) : '';
+    const f = v => v ? (isAll ? v.toLocaleString() : String(v)) : '';
     let h = '<tr><th>단계</th>' + months.map(m => '<th>' + m[0] + '</th>').join('') + '<th class="tt">계</th></tr>';
     lvs.forEach(l => { h += '<tr><th>' + (l || '-') + '</th>' + months.map(m => { const v = (cell[l] || {})[m[1]]; return '<td>' + f(v) + '</td>'; }).join('') + '<td class="tt">' + rt[l] + '</td></tr>'; });
     h += '<tr class="sum"><th>계</th>' + months.map(m => '<td>' + f(ct[m[1]]) + '</td>').join('') + '<td class="tt">' + gt + '</td></tr>';
@@ -947,7 +1003,7 @@ function drawStats() {
   // 단계별
   const lvOrder = (d.levels || []).concat(Object.keys(byL).filter(l => l && (d.levels || []).indexOf(l) < 0)).concat(['']);
   const lvRows = lvOrder.filter(l => byL[l]);
-  if (lvRows.length && st.period !== 'ay') {
+  if (lvRows.length && st.period !== 'ay' && st.period !== 'all') {
     const blk = el('div', 'blk'); blk.appendChild(el('h3', '', '단계별'));
     const tb = el('div', 'tbl'); tb.innerHTML = '<div class="th"><span>단계</span><span>권수</span><span>쪽수</span></div>';
     lvRows.forEach((l, k) => {
@@ -958,7 +1014,7 @@ function drawStats() {
     B.appendChild(blk);
   }
   // 월별(학년도) / 학년도별(전체)
-  if (st.period === 'all') {
+  if (false) {
     const g0 = st.g === '전체' ? all : all.filter(r => r.g === st.g);
     const blk = el('div', 'blk'); const list = [];
     if (st.period === 'ay') {
