@@ -117,6 +117,59 @@ nav button.on{color:var(--ok);font-weight:700}
 .tg-ing{background:#E4D5F7}
 .bk .acts{display:flex;flex-direction:column;gap:6px}
 .bk .fin{flex:none;border:0;background:var(--ok);color:#fff;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700}
+.per{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}
+.per button{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.per button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.per select{flex:none;font:inherit;padding:8px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--tx)}
+.sum{margin:0 12px 8px;background:var(--card);border-radius:14px;padding:14px}
+.sum .big{font-size:34px;font-weight:800}.sum .big small{font-size:15px;font-weight:600;color:var(--sub)}
+.sum .sm{color:var(--sub);font-size:14px;margin-top:4px;line-height:1.6}
+.blk{margin:0 12px 8px;background:var(--card);border-radius:14px;padding:12px 14px}
+.blk h3{margin:0 0 8px;font-size:15px}
+.lr{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.lr .bg{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
+.lr .bg i{display:block;height:100%;border-radius:6px;background:#5B8FC9}
+.lr .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .vl{color:var(--sub);font-size:13px;white-space:nowrap;text-align:right}
+.lr .vl b{color:var(--tx)}
+.stale{color:var(--sub);font-size:12px;padding:0 16px 4px;min-height:16px}
+.vt{display:flex;gap:6px;padding:0 12px 8px}
+.vt button{flex:1;padding:10px;border:0;border-radius:10px;background:var(--line);font-weight:700;color:var(--sub)}
+.vt button.on{background:var(--tx);color:var(--bg)}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:10px 12px 6px;font-weight:700;font-size:15px}
+.gh .cp{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.wk{display:flex;align-items:center;gap:6px;padding:0 12px 8px}
+.wk .t{flex:1;text-align:center;font-weight:700}
+.wk button{border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:10px;font-size:15px}
+.avg{display:flex;gap:8px;padding:0 12px 8px}
+.avg div{flex:1;border-radius:12px;padding:10px 12px;background:var(--card)}
+.avg .e{background:#e3f0fb}.avg .o{background:#e8f4e4}
+@media (prefers-color-scheme: dark){.avg .e{background:#1e3550}.avg .o{background:#24391f}}
+.avg small{display:block;color:var(--sub);font-size:12px}.avg b{font-size:20px}
+.tw{overflow-x:auto;margin:0 12px 8px;background:var(--card);border-radius:14px}
+.tw table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+.tw th,.tw td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.tw th{font-size:12px;color:var(--sub);font-weight:600}
+.tw th.dh{cursor:pointer;color:var(--tx)}
+.tw td:first-child,.tw th:first-child{text-align:left;position:sticky;left:0;background:var(--card);font-weight:600;padding-left:10px}
+.tw tr.g td{background:var(--bg);font-weight:700}
+.tw td.sm{font-weight:700}
+.wl{margin:0 12px 8px;background:var(--card);border-radius:14px;padding:6px 12px}
+.wl .r{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.wl .r:last-child{border:0}.wl .r.on{font-weight:700}
+#ed{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#ed .sheet{background:var(--bg);width:100%;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+#ed h3{margin:0 0 8px;font-size:17px}
+.er{background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.er .n{font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+.er .n i{font-style:normal;color:var(--sub);font-weight:500;font-size:12px}
+.er .in{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.er input{width:52px;font:inherit;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);text-align:center}
+.er .q{padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.er .q.z{color:var(--sub)}
+#ed .tot{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.7}
+#ed .btns{display:flex;gap:8px}
+#ed .btns button{flex:1;padding:14px;border-radius:12px;border:0;font-weight:700;font-size:16px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 90px);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center;z-index:30}
 #toast.show{opacity:.95}
 </style>
@@ -196,7 +249,7 @@ nav button.on{color:var(--ok);font-weight:700}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v3';
+const APP_VER = 'app v5';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -204,6 +257,9 @@ let cur = { status: 'done', child: LS.getItem('rec_child') || '', gubun: LS.getI
 let lastCode = '', lastAt = 0, audio = null;
 let home = { date: '', kid: '전체', data: null }, st = { kid: '', data: null, mode: 'n' }, plan = { groups: null };
 
+function cget(k) { try { return JSON.parse(LS.getItem('c_' + k)); } catch (e) { return null; } }
+function cset(k, v) { try { LS.setItem('c_' + k, JSON.stringify(v)); } catch (e) {} }
+function cclear() { try { Object.keys(LS).filter(k => k.indexOf('c_') === 0).forEach(k => LS.removeItem(k)); } catch (e) {} }
 const uid = () => Math.random().toString(36).slice(2, 10);
 function today() { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 10); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1900); }
@@ -297,21 +353,39 @@ function showSetupFirst() { go('set'); }
 $('#inSave').onclick = () => {
   const u = $('#inUrl').value.trim(), t = $('#inTok').value.trim();
   if (u) LS.setItem('rec_url', u); if (t) LS.setItem('rec_token', t);
-  $('#inTok').value = ''; init();
+  $('#inTok').value = ''; cclear(); init();
 };
-async function init() {
-  if (!LS.getItem('rec_url') || !LS.getItem('rec_token')) { cfg = null; $('#inUrl').value = LS.getItem('rec_url') || ''; go('set'); return; }
-  try {
-    const c = await api('config');
-    if (c.error) { toast(c.error === 'auth' ? '비밀단어가 맞지 않아요' : '연결 오류: ' + c.error); cfg = null; go('set'); return; }
-    cfg = c;
-  } catch (e) { toast('연결할 수 없어요. 주소와 인터넷을 확인해 주세요'); cfg = null; go('set'); return; }
+function boot() {
   if (!cfg.names.includes(cur.child)) cur.child = cfg.names[0];
   if (!cfg.gubun.includes(cur.gubun)) cur.gubun = cfg.gubun.includes('영어책') ? '영어책' : cfg.gubun[0];
   if (!cfg.names.includes(st.kid)) st.kid = cfg.names[0];
   home.date = today(); $('#hDate').value = home.date; $('#date').value = today();
   drawControls(); render();
   go(tab === 'set' ? 'home' : tab);
+  setTimeout(prefetch, 1500);
+}
+function prefetch() {   // 미리 받아 두면 탭을 눌렀을 때 바로 보임
+  api('stats').then(r => { if (r && !r.error) cset('stats', r); }).catch(() => {});
+  api('planGroups').then(r => { if (r && !r.error) cset('groups', r.groups); }).catch(() => {});
+  api('timeLoad', { from: addDays(mondayOf(today()), -7 * 25) }).then(r => { if (r && !r.error) { cset('time', r); } }).catch(() => {});
+}
+async function init() {
+  if (!LS.getItem('rec_url') || !LS.getItem('rec_token')) { cfg = null; $('#inUrl').value = LS.getItem('rec_url') || ''; go('set'); return; }
+  const cc = cget('cfg');
+  if (cc && cc.names) {      // 지난번 설정을 먼저 쓰고, 뒤에서 새로 확인 → 시작이 빨라짐
+    cfg = cc; boot();
+    api('config').then(c => {
+      if (c && c.error === 'auth') { toast('비밀단어가 맞지 않아요'); cfg = null; cclear(); go('set'); }
+      else if (c && !c.error && c.names) { cfg = c; cset('cfg', c); }
+    }).catch(() => {});
+    return;
+  }
+  try {
+    const c = await api('config');
+    if (c.error) { toast(c.error === 'auth' ? '비밀단어가 맞지 않아요' : '연결 오류: ' + c.error); cfg = null; go('set'); return; }
+    cfg = c; cset('cfg', c);
+  } catch (e) { toast('연결할 수 없어요. 주소와 인터넷을 확인해 주세요'); cfg = null; go('set'); return; }
+  boot();
 }
 function drawSet() {
   $('#inUrl').value = LS.getItem('rec_url') || '';
@@ -324,19 +398,32 @@ $('#hDate').onchange = () => { home.date = $('#hDate').value || today(); loadHom
 function shiftDay(n) { const d = new Date(home.date + 'T12:00:00'); d.setDate(d.getDate() + n); home.date = d.toISOString().slice(0, 10); $('#hDate').value = home.date; loadHome(); }
 $('#dPrev').onclick = () => shiftDay(-1); $('#dNext').onclick = () => shiftDay(1);
 $('#dToday').onclick = () => { home.date = today(); $('#hDate').value = home.date; loadHome(); };
-async function loadHome() {
-  $('#hList').innerHTML = '<div class="empty">불러오는 중…</div>';
-  try { const r = await api('today', { date: home.date }); if (r.error) throw new Error(r.error); home.data = r; try { const g = await api('ing'); home.ing = g.items || []; } catch (e) { home.ing = []; } drawHome(); }
-  catch (e) { $('#hList').innerHTML = '<div class="empty">불러오지 못했어요.<br>인터넷과 연결 설정을 확인해 주세요.</div>'; }
+let homeSeq = 0;
+async function loadHome(fresh) {
+  const key = 'home_' + home.date, c = fresh ? null : cget(key), seq = ++homeSeq;
+  if (c && c.data) { home.data = c.data; home.ing = c.ing || []; drawHome(); $('#hList').style.opacity = '.6'; }
+  else { $('#hList').style.opacity = ''; $('#hList').innerHTML = '<div class="empty">불러오는 중…</div>'; }
+  try {
+    const [r, g] = await Promise.all([api('today', { date: home.date }), api('ing').catch(() => ({ items: [] }))]);
+    if (seq !== homeSeq) return;
+    if (r.error) throw new Error(r.error);
+    home.data = r; home.ing = (g && g.items) || [];
+    cset(key, { data: r, ing: home.ing }); $('#hList').style.opacity = ''; drawHome();
+  } catch (e) { if (seq === homeSeq) { $('#hList').style.opacity = ''; if (!(c && c.data)) $('#hList').innerHTML = '<div class="empty">불러오지 못했어요.<br>인터넷과 연결 설정을 확인해 주세요.</div>'; } }
 }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('복사했어요'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('복사했어요'); } catch (_) { toast('복사하지 못했어요'); } ta.remove(); }
+}
+const GITEM = { '한글책': '한글책읽기', '영어책': '영어책읽기', '집중듣기': '집중듣기', '흘려듣기': '흘려듣기' };
 function drawHome() {
   const d = home.data; if (!d) return;
   const sum = $('#hSum'); sum.innerHTML = '';
   cfg.names.forEach((n, i) => {
     if (home.kid !== '전체' && home.kid !== n) return;
-    const s = d.sum[n] || { n: 0, p: 0 };
+    const s2 = d.sum[n] || { n: 0, p: 0 };
     const c = el('div', 'chip c' + i); c.innerHTML = '<div></div><b></b> 권 · <span></span> 쪽';
-    c.firstChild.textContent = n; c.querySelector('b').textContent = s.n; c.querySelector('span').textContent = s.p.toLocaleString();
+    c.firstChild.textContent = n; c.querySelector('b').textContent = s2.n; c.querySelector('span').textContent = s2.p.toLocaleString();
     sum.appendChild(c);
   });
   const L = $('#hList'); L.innerHTML = '';
@@ -354,37 +441,45 @@ function drawHome() {
         fin.disabled = true; fin.textContent = '…';
         try { const x = await api('finish', { row: r.row, title: r.title, date: today() }); toast(x.error ? '처리하지 못했어요' : '다 읽은 책으로 기록했어요'); }
         catch (e) { toast('처리하지 못했어요'); }
-        loadHome();
+        loadHome(true);
       };
       const del = el('button', 'del', '삭제');
       del.onclick = async () => {
         if (!del.classList.contains('ask')) { del.classList.add('ask'); del.textContent = '정말?'; setTimeout(() => { del.classList.remove('ask'); del.textContent = '삭제'; }, 3000); return; }
         try { await api('ingRemove', { row: r.row, title: r.title }); } catch (e) { toast('삭제하지 못했어요'); }
-        loadHome();
+        loadHome(true);
       };
       ac.appendChild(fin); ac.appendChild(del); b.appendChild(ac); L.appendChild(b);
     });
   }
   const rows = d.items.filter(r => home.kid === '전체' || r.child === home.kid);
   if (!rows.length) { L.insertAdjacentHTML('beforeend', '<div class="empty">이 날 다 읽은 책이 없어요.<br>아래 📚 포폴에서 바코드를 찍어 보세요.</div>'); return; }
-  const ho = el('div', 'sec', '✅ ' + d.date + ' 다 읽은 책 (' + rows.length + '권)'); L.appendChild(ho);
-  rows.forEach(r => {
-    const b = el('div', 'bk'); b.appendChild(cover(r.isbn));
-    const tx = el('div', 'tx'); tx.appendChild(el('div', 'tt', r.title));
-    const ss = el('div', 'ss'); ss.textContent = [r.child, r.gubun, r.level || '단계 없음', r.pages ? r.pages + '쪽' : ''].filter(Boolean).join(' · ');
-    tx.appendChild(ss); b.appendChild(tx);
-    const del = el('button', 'del', '삭제');
-    del.onclick = async () => {
-      if (!del.classList.contains('ask')) { del.classList.add('ask'); del.textContent = '정말?'; setTimeout(() => { del.classList.remove('ask'); del.textContent = '삭제'; }, 3000); return; }
-      del.disabled = true; del.textContent = '…';
-      try {
-        const x = await api('remove', { row: r.row, title: r.title });
-        if (x.error) { toast(x.error === 'changed' ? '시트가 바뀌었어요. 새로고침합니다' : '삭제하지 못했어요'); }
-        else toast('삭제했어요');
-      } catch (e) { toast('삭제하지 못했어요'); }
-      loadHome();
-    };
-    b.appendChild(del); L.appendChild(b);
+  // 구분별(한글책 / 영어책 / 집중듣기 …)로 나눠서 보여주기
+  const order = cfg.gubun.concat(Array.from(new Set(rows.map(r => r.gubun))).filter(g => cfg.gubun.indexOf(g) < 0));
+  order.forEach(g => {
+    const gr = rows.filter(r => r.gubun === g); if (!gr.length) return;
+    const gh = el('div', 'gh'); gh.appendChild(el('span', '', (g === '한글책' ? '📗 ' : g === '영어책' ? '📘 ' : g === '집중듣기' ? '🎧 ' : '📙 ') + g + ' ' + gr.length + '권'));
+    const cp = el('button', 'cp', '내용 복사');
+    cp.onclick = () => copyText((GITEM[g] || g) + '\n' + gr.slice().reverse().map(r => (home.kid === '전체' ? '[' + r.child + '] ' : '') + r.title).join('\n'));
+    gh.appendChild(cp); L.appendChild(gh);
+    gr.forEach(r => {
+      const b = el('div', 'bk'); b.appendChild(cover(r.isbn));
+      const tx = el('div', 'tx'); tx.appendChild(el('div', 'tt', r.title));
+      const ss = el('div', 'ss'); ss.textContent = [r.child, r.level || '단계 없음', r.pages ? r.pages + '쪽' : ''].filter(Boolean).join(' · ');
+      tx.appendChild(ss); b.appendChild(tx);
+      const del = el('button', 'del', '삭제');
+      del.onclick = async () => {
+        if (!del.classList.contains('ask')) { del.classList.add('ask'); del.textContent = '정말?'; setTimeout(() => { del.classList.remove('ask'); del.textContent = '삭제'; }, 3000); return; }
+        del.disabled = true; del.textContent = '…';
+        try {
+          const x = await api('remove', { row: r.row, title: r.title });
+          if (x.error) { toast(x.error === 'changed' ? '시트가 바뀌었어요. 새로고침합니다' : '삭제하지 못했어요'); }
+          else toast('삭제했어요');
+        } catch (e) { toast('삭제하지 못했어요'); }
+        loadHome(true);
+      };
+      b.appendChild(del); L.appendChild(b);
+    });
   });
 }
 
@@ -593,6 +688,7 @@ $('#saveBtn').onclick = async () => {
 /* 위클리·베스트 보기 */
 async function loadGroups() {
   if (plan.groups) { drawPlanFilters(); return; }
+  const cg = cget('groups'); if (cg && cg.length) { plan.groups = cg; plan.g = cg[0].group; plan.m = 1; plan.p = 0; drawPlanFilters(); api('planGroups').then(r => { if (r && !r.error) cset('groups', r.groups); }).catch(() => {}); return; }
   $('#pList').innerHTML = '<div class="empty">불러오는 중…</div>';
   try { const r = await api('planGroups'); if (r.error) throw new Error(r.error); plan.groups = r.groups; plan.g = (r.groups[0] || {}).group || ''; plan.m = 1; plan.p = 0; drawPlanFilters(); }
   catch (e) { $('#pList').innerHTML = '<div class="empty">목록을 불러오지 못했어요.</div>'; }
@@ -648,44 +744,225 @@ function drawPlan(r, isSearch) {
 }
 
 /* ---------- 통계 ---------- */
+st.period = 'ay'; st.g = '전체'; st.ay = null; st.view = 'read';
 async function loadStats() {
-  $('#sBody').innerHTML = '<div class="empty">불러오는 중…</div>';
-  try { const r = await api('stats'); if (r.error) throw new Error(r.error); st.data = r; drawStats(); }
-  catch (e) { $('#sBody').innerHTML = '<div class="empty">불러오지 못했어요.</div>'; }
+  const c = cget('stats');
+  if (c && c.names) st.data = c;
+  drawStats();
+  try { const r = await api('stats'); if (r.error) throw new Error(r.error); st.data = r; cset('stats', r); if (tab === 'stats') drawStats(); }
+  catch (e) { if (!(c && c.names)) $('#sBody').innerHTML = '<div class="empty">불러오지 못했어요.</div>'; }
+  if (st.view === 'time') loadTime();
+}
+const pad2 = n => ('0' + n).slice(-2);
+function ayOf(m, sm) { return Number(m.slice(0, 4)) - (Number(m.slice(5, 7)) < sm ? 1 : 0); }
+// 아이 한 명의 기록을 [{g, lv, m, n, p}] 목록으로
+function recs(d, kid, period) {
+  const out = [];
+  if (period === 'today' || period === 'week') {
+    const src = (period === 'today' ? d.tod : d.wk)[kid] || {};
+    Object.keys(src).forEach(g => Object.keys(src[g]).forEach(lv => out.push({ g: g, lv: lv, m: '', n: src[g][lv][0], p: src[g][lv][1] })));
+    return out;
+  }
+  const src = d.byMonth[kid] || {};
+  Object.keys(src).forEach(g => Object.keys(src[g]).forEach(lv => Object.keys(src[g][lv]).forEach(m => out.push({ g: g, lv: lv, m: m, n: src[g][lv][m][0], p: src[g][lv][m][1] }))));
+  return out;
 }
 function drawStats() {
-  const d = st.data; if (!d) return;
   const B = $('#sBody'); B.innerHTML = '';
-  const s = d.stats[st.kid]; if (!s) return;
-  const g = el('div', 'grid');
-  [['오늘', s.today], ['이번 주', s.week], ['이번 달', s.month], [d.ay + '학년도', s.year]].forEach(([lb, o]) => {
-    const c = el('div', 'stat'); c.appendChild(el('div', 'lb', lb));
-    c.appendChild(el('div', 'big', o.n.toLocaleString() + '권'));
-    c.appendChild(el('div', 'sm', o.p.toLocaleString() + '쪽 · 한글 ' + o.ko + ' · 영어 ' + o.en));
-    g.appendChild(c);
+  const vt = el('div', 'vt');
+  [['read', '📊 독서 통계'], ['time', '⏱ 시간·주간평균']].forEach(([k, lb]) => { const b = el('button', st.view === k ? 'on' : '', lb); b.onclick = () => { st.view = k; if (k === 'time') loadTime(); drawStats(); }; vt.appendChild(b); });
+  B.appendChild(vt);
+  if (st.view === 'time') { drawTime(B); return; }
+  const d = st.data; if (!d || !d.names) { B.appendChild(el('div', 'empty', '불러오는 중…')); return; }
+  const kid = st.kid; if (!d.byMonth[kid]) return;
+  const sm = d.sm || 3, td = d.today;
+  const curAy = ayOf(td, sm);
+  const all = recs(d, kid, 'all');
+  const ays = Array.from(new Set(all.map(r => ayOf(r.m, sm)).concat([curAy]))).sort((a, b) => b - a);
+  if (!st.ay || ays.indexOf(st.ay) < 0) st.ay = curAy;
+  // 기간 선택
+  const per = el('div', 'per');
+  [['today', '오늘'], ['week', '이번 주'], ['month', '이번 달'], ['ay', '학년도'], ['all', '전체']].forEach(([k, lb]) => {
+    const b = el('button', st.period === k ? 'on' : '', lb); b.onclick = () => { st.period = k; drawStats(); }; per.appendChild(b);
   });
-  B.appendChild(g);
-  const ch = el('div', 'chart');
-  const head = el('div', 'sub'); head.style.padding = '0';
-  head.innerHTML = '<b>' + d.ay + '학년도 월별</b><span><button class="linkbtn" id="mN">권수</button> <button class="linkbtn" id="mP">쪽수</button></span>';
-  ch.appendChild(head);
-  const leg = el('div', 'leg'); leg.innerHTML = '<i style="background:#5B9E4D"></i>한글책<i style="background:#5B8FC9"></i>영어책'; ch.appendChild(leg);
-  const val = m => st.mode === 'p' ? m.p : m.ko + m.en;
-  const max = Math.max(1, ...s.months.map(val));
-  const bars = el('div', 'bars');
-  s.months.forEach((m, i) => {
-    const bar = el('div', 'bar'); const v = val(m);
-    bar.appendChild(el('div', 'v', v ? (st.mode === 'p' && v >= 1000 ? Math.round(v / 100) / 10 + 'k' : v) : ''));
-    const stk = el('div', 'st'); stk.style.height = (v / max * 100) + '%';
-    if (st.mode === 'p') { const o = el('div', 'en'); o.style.height = '100%'; o.style.background = '#5B8FC9'; stk.appendChild(o); }
-    else { const t = m.ko + m.en || 1; const a = el('div', 'ko'); a.style.height = (m.ko / t * 100) + '%'; const b = el('div', 'en'); b.style.height = (m.en / t * 100) + '%'; stk.appendChild(a); stk.appendChild(b); }
-    bar.appendChild(stk); bar.appendChild(el('div', 'm', d.labels[i] + '월')); bars.appendChild(bar);
+  if (st.period === 'ay') {
+    const sel = el('select'); ays.forEach(y => { const o = el('option', '', y + '학년도'); o.value = y; sel.appendChild(o); }); sel.value = st.ay;
+    sel.onchange = () => { st.ay = Number(sel.value); drawStats(); }; per.appendChild(sel);
+  }
+  B.appendChild(per);
+  // 기간에 맞는 기록만
+  const mKey = td.slice(0, 7), a0 = st.ay + '-' + pad2(sm), a1 = (st.ay + 1) + '-' + pad2(sm);
+  let rows = recs(d, kid, st.period);
+  if (st.period === 'month') rows = rows.filter(r => r.m === mKey);
+  if (st.period === 'ay') rows = rows.filter(r => r.m >= a0 && r.m < a1);
+  const present = d.gubun.filter(g => rows.some(r => r.g === g));
+  if (st.g !== '전체' && present.indexOf(st.g) < 0) st.g = '전체';
+  const gp = el('div', 'per');
+  ['전체'].concat(present).forEach(g => { const b = el('button', st.g === g ? 'on' : '', g); b.onclick = () => { st.g = g; drawStats(); }; gp.appendChild(b); });
+  if (present.length) B.appendChild(gp);
+  const sel = st.g === '전체' ? rows : rows.filter(r => r.g === st.g);
+  let N = 0, P = 0; const byG = {}, byL = {};
+  sel.forEach(r => { N += r.n; P += r.p; (byG[r.g] = byG[r.g] || [0, 0]); byG[r.g][0] += r.n; byG[r.g][1] += r.p; (byL[r.lv] = byL[r.lv] || [0, 0]); byL[r.lv][0] += r.n; byL[r.lv][1] += r.p; });
+  const title = { today: '오늘', week: '이번 주 (' + d.week[0].slice(5).replace('-', '/') + '~' + d.week[1].slice(5).replace('-', '/') + ')', month: '이번 달', ay: st.ay + '학년도', all: '전체 기간' }[st.period];
+  const sm1 = el('div', 'sum');
+  sm1.appendChild(el('div', 'sm', title + (st.g === '전체' ? '' : ' · ' + st.g)));
+  const big = el('div', 'big'); big.innerHTML = N.toLocaleString() + '<small> 권</small> &nbsp;' + P.toLocaleString() + '<small> 쪽</small>'; sm1.appendChild(big);
+  if (st.g === '전체' && Object.keys(byG).length) sm1.appendChild(el('div', 'sm', d.gubun.filter(g => byG[g]).map(g => g + ' ' + byG[g][0].toLocaleString() + '권').join(' · ')));
+  if (!N) sm1.appendChild(el('div', 'sm', '이 기간에 읽은 책이 없어요.'));
+  B.appendChild(sm1);
+  // 단계별
+  const lvOrder = (d.levels || []).concat(Object.keys(byL).filter(l => l && (d.levels || []).indexOf(l) < 0)).concat(['']);
+  const lvRows = lvOrder.filter(l => byL[l]);
+  if (lvRows.length) {
+    const blk = el('div', 'blk'); blk.appendChild(el('h3', '', '단계별'));
+    const mx = Math.max(1, ...lvRows.map(l => byL[l][0]));
+    lvRows.forEach(l => {
+      const r = el('div', 'lr'); r.appendChild(el('div', 'nm', l || '단계 없음'));
+      const bg = el('div', 'bg'); const i = el('i'); i.style.width = (byL[l][0] / mx * 100) + '%'; bg.appendChild(i); r.appendChild(bg);
+      const v = el('div', 'vl'); v.innerHTML = '<b>' + byL[l][0].toLocaleString() + '권</b> · ' + byL[l][1].toLocaleString() + '쪽'; r.appendChild(v); blk.appendChild(r);
+    });
+    B.appendChild(blk);
+  }
+  // 월별(학년도) / 학년도별(전체)
+  if (st.period === 'ay' || st.period === 'all') {
+    const g0 = st.g === '전체' ? all : all.filter(r => r.g === st.g);
+    const blk = el('div', 'blk'); const list = [];
+    if (st.period === 'ay') {
+      blk.appendChild(el('h3', '', st.ay + '학년도 월별'));
+      for (let i = 0; i < 12; i++) { const mo = ((sm - 1 + i) % 12) + 1, yr = st.ay + (mo < sm ? 1 : 0), key = yr + '-' + pad2(mo); let n = 0, p = 0; g0.forEach(r => { if (r.m === key) { n += r.n; p += r.p; } }); list.push([mo + '월', n, p]); }
+    } else {
+      blk.appendChild(el('h3', '', '학년도별'));
+      ays.slice().reverse().forEach(y => { let n = 0, p = 0; g0.forEach(r => { if (ayOf(r.m, sm) === y) { n += r.n; p += r.p; } }); if (n) list.push([y + '학년도', n, p]); });
+    }
+    const mx = Math.max(1, ...list.map(x => x[1]));
+    list.forEach(x => {
+      const r = el('div', 'lr'); r.appendChild(el('div', 'nm', x[0]));
+      const bg = el('div', 'bg'); const i = el('i'); i.style.width = (x[1] / mx * 100) + '%'; i.style.background = '#5B9E4D'; bg.appendChild(i); r.appendChild(bg);
+      const v = el('div', 'vl'); v.innerHTML = '<b>' + x[1].toLocaleString() + '권</b> · ' + x[2].toLocaleString() + '쪽'; r.appendChild(v); blk.appendChild(r);
+    });
+    if (list.length) B.appendChild(blk);
+  }
+  if (d.ing && d.ing[kid]) B.appendChild(el('div', 'note', '📖 지금 읽는 중인 책 ' + d.ing[kid] + '권 (다 읽으면 권수에 들어가요)'));
+  B.appendChild(el('div', 'note', '반복해서 읽은 책도 모두 포함해서 셉니다. 학년도는 3월~2월 기준이에요.'));
+}
+
+
+/* ---------- 시간 · 주간 평균 (일일입력 탭과 연결) ---------- */
+const tm = { data: null, week: '', ed: null };
+function addDays(ds, n) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function mondayOf(ds) { const d = new Date(ds + 'T12:00:00'); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d.toISOString().slice(0, 10); }
+function fmtMin(m) { if (m == null) return '-'; const h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + 'h' + pad2(r) + 'm' : r + 'm'; }
+function md(ds) { return Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10)); }
+async function loadTime() {
+  const c = cget('time');
+  if (c && c.items) { tm.data = c; if (!tm.week) tm.week = mondayOf(c.today || today()); if (tab === 'stats') drawStats(); }
+  try {
+    const from = addDays(mondayOf(today()), -7 * 25);
+    const r = await api('timeLoad', { from: from }); if (r.error) throw new Error(r.error);
+    tm.data = r; cset('time', r); if (!tm.week) tm.week = mondayOf(r.today || today());
+    if (tab === 'stats' && st.view === 'time') drawStats();
+  } catch (e) { if (!tm.data && tab === 'stats') $('#sBody').insertAdjacentHTML('beforeend', '<div class="empty">시간 기록을 불러오지 못했어요.</div>'); }
+}
+// 한 주(월~일)의 항목별 / 영어·영어외 합계·일평균 계산
+function weekCalc(kid, mon) {
+  const D = tm.data, days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mon, i)), kd = D.data[kid] || {};
+  const items = D.items;
+  const cell = (it, ds) => (kd[ds] ? kd[ds][it.i] : null);
+  const rec = days.filter(ds => kd[ds]).length;
+  const rows = items.map(it => { const v = days.map(ds => cell(it, ds)); const sum = v.reduce((a, x) => a + (x || 0), 0); return { it: it, v: v, sum: sum, avg: rec ? sum / rec : null }; });
+  const grp = g => { const v = days.map((ds, k) => kd[ds] ? rows.filter(r => r.it.group === g).reduce((a, r) => a + (r.v[k] || 0), 0) : null); const sum = v.reduce((a, x) => a + (x || 0), 0); return { v: v, sum: sum, avg: rec ? sum / rec : null }; };
+  const tot = (() => { const v = days.map((ds, k) => kd[ds] ? rows.reduce((a, r) => a + (r.v[k] || 0), 0) : null); const sum = v.reduce((a, x) => a + (x || 0), 0); return { v: v, sum: sum, avg: rec ? sum / rec : null }; })();
+  return { days: days, rows: rows, rec: rec, en: grp('영어'), ot: grp('영어외'), tot: tot };
+}
+function drawTime(B) {
+  const D = tm.data;
+  if (!D) { B.appendChild(el('div', 'empty', '불러오는 중…')); return; }
+  const kid = st.kid, mon = tm.week || mondayOf(D.today || today());
+  const W = weekCalc(kid, mon), thisMon = mondayOf(D.today || today());
+  const nav = el('div', 'wk');
+  const pv = el('button', '', '‹'), nx = el('button', '', '›'), tt = el('div', 't', (mon === thisMon ? '이번 주 ' : '') + md(mon) + '(월) ~ ' + md(W.days[6]) + '(일)');
+  pv.onclick = () => { tm.week = addDays(mon, -7); drawStats(); }; nx.onclick = () => { tm.week = addDays(mon, 7); drawStats(); };
+  nav.appendChild(pv); nav.appendChild(tt); nav.appendChild(nx);
+  if (mon !== thisMon) { const tb = el('button', '', '이번 주'); tb.onclick = () => { tm.week = thisMon; drawStats(); }; nav.appendChild(tb); }
+  B.appendChild(nav);
+  const av = el('div', 'avg');
+  const a1 = el('div', 'e'); a1.innerHTML = '<small>영어 일평균</small><b>' + fmtMin(W.en.avg) + '</b>'; av.appendChild(a1);
+  const a2 = el('div', 'o'); a2.innerHTML = '<small>영어 외 일평균</small><b>' + fmtMin(W.ot.avg) + '</b>'; av.appendChild(a2);
+  B.appendChild(av);
+  B.appendChild(el('div', 'note', '기록한 날 ' + W.rec + '일 기준 일평균 (주간합계 ÷ 기록한 날 수) · 아래 요일을 누르면 그 날 시간을 입력해요'));
+  // 요일별 표
+  const tw = el('div', 'tw'), t = document.createElement('table');
+  let h = '<tr><th>항목</th><th>합계</th><th>일평균</th>'; W.days.forEach((ds, i) => { h += '<th class="dh" data-d="' + ds + '">' + '월화수목금토일'[i] + '<br>' + md(ds) + '</th>'; }); h += '</tr>';
+  const rowHtml = (name, v, sum, avg, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td class="sm">' + (sum ? fmtMin(sum) : '-') + '</td><td class="sm">' + fmtMin(avg) + '</td>' + v.map(x => '<td>' + (x == null ? '' : fmtMin(x)) + '</td>').join('') + '</tr>';
+  W.rows.forEach(r => { if (r.it.group || r.sum) h += rowHtml(r.it.name, r.v, r.sum, r.avg); });
+  h += rowHtml('영어 합계', W.en.v, W.en.sum, W.en.avg, 'g') + rowHtml('영어 외 합계', W.ot.v, W.ot.sum, W.ot.avg, 'g') + rowHtml('전체 합계', W.tot.v, W.tot.sum, W.tot.avg, 'g');
+  t.innerHTML = h; tw.appendChild(t); B.appendChild(tw);
+  t.querySelectorAll('th.dh').forEach(th => { th.onclick = () => openEd(th.dataset.d); });
+  const inb = el('button', 'pri', '✏ 오늘 시간 입력'); inb.style.cssText = 'margin:0 12px 10px;width:calc(100% - 24px);padding:14px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-weight:700;font-size:16px';
+  inb.onclick = () => openEd(D.today || today()); B.appendChild(inb);
+  // 최근 8주
+  const wl = el('div', 'wl'); wl.appendChild(el('div', 'sec', '주별 일평균'));
+  wl.firstChild.style.margin = '6px 0';
+  for (let k = 0; k < 8; k++) {
+    const m2 = addDays(thisMon, -7 * k), w2 = weekCalc(kid, m2);
+    const r = el('div', 'r' + (m2 === mon ? ' on' : ''));
+    r.innerHTML = '<span>' + md(m2) + '~' + md(addDays(m2, 6)) + (w2.rec ? ' <small style="color:var(--sub)">(' + w2.rec + '일)</small>' : '') + '</span><span>영어 ' + fmtMin(w2.en.avg) + '</span><span>외 ' + fmtMin(w2.ot.avg) + '</span>';
+    r.onclick = () => { tm.week = m2; drawStats(); window.scrollTo(0, 0); }; wl.appendChild(r);
+  }
+  B.appendChild(wl);
+  B.appendChild(el('div', 'note', '영어 합계·영어 외 합계에 어떤 항목이 들어갈지는 구글 시트 [설정] 탭 K열(합계 묶음)에서 고칠 수 있어요. K10~K17에 영어 / 영어외 / 빈칸(합계에만 포함)을 적어요.'));
+}
+// ---- 입력창 ----
+function openEd(date) {
+  const D = tm.data; if (!D) return;
+  const kd = (D.data[st.kid] || {})[date];
+  tm.ed = { date: date, kid: st.kid, vals: D.items.map(it => (kd && kd[it.i] != null) ? kd[it.i] : '') };
+  drawEd();
+}
+function drawEd() {
+  const E = tm.ed, D = tm.data; let host = $('#ed'); if (host) host.remove();
+  if (!E) return;
+  host = el('div'); host.id = 'ed'; host.onclick = e => { if (e.target === host) { tm.ed = null; drawEd(); } };
+  const sh = el('div', 'sheet'); host.appendChild(sh);
+  const h3 = el('h3'); h3.textContent = '⏱ ' + E.kid + ' 시간 입력'; sh.appendChild(h3);
+  const dr = el('div', 'dt'); dr.style.padding = '0 0 8px'; dr.innerHTML = '날짜 <input type="date">'; const di = dr.querySelector('input'); di.value = E.date;
+  di.onchange = () => { const v = di.value; if (v) { openEd(v); } }; sh.appendChild(dr);
+  const tot = el('div', 'tot');
+  const upd = () => {
+    const sum = g => D.items.reduce((a, it, k) => a + (it.group === g ? (Number(E.vals[k]) || 0) : 0), 0);
+    const all = E.vals.reduce((a, x) => a + (Number(x) || 0), 0);
+    tot.innerHTML = '영어 합계 <b>' + fmtMin(sum('영어')) + '</b> · 영어 외 합계 <b>' + fmtMin(sum('영어외')) + '</b> · 전체 <b>' + fmtMin(all) + '</b>';
+  };
+  D.items.forEach((it, k) => {
+    const r = el('div', 'er'); const nm = el('div', 'n'); nm.innerHTML = '<span></span><i></i>'; nm.firstChild.textContent = it.name; nm.lastChild.textContent = it.group === '영어' ? '영어' : it.group === '영어외' ? '영어 외' : '';
+    r.appendChild(nm);
+    const row = el('div', 'in');
+    const hi = el('input'), mi = el('input');
+    [hi, mi].forEach(x => { x.type = 'number'; x.inputMode = 'numeric'; x.min = 0; });
+    const show = () => { const v = E.vals[k]; if (v === '' || v == null) { hi.value = ''; mi.value = ''; } else { hi.value = Math.floor(v / 60) || ''; mi.value = v % 60; } upd(); };
+    const fromIn = () => { if (hi.value === '' && mi.value === '') E.vals[k] = ''; else E.vals[k] = (Number(hi.value) || 0) * 60 + (Number(mi.value) || 0); upd(); };
+    hi.oninput = fromIn; mi.oninput = fromIn;
+    row.appendChild(hi); row.appendChild(document.createTextNode('h')); row.appendChild(mi); row.appendChild(document.createTextNode('m'));
+    [['+5m', 5], ['+15m', 15], ['+30m', 30], ['+1h', 60]].forEach(([lb, n]) => { const b = el('button', 'q', lb); b.onclick = () => { E.vals[k] = Math.min(1440, (Number(E.vals[k]) || 0) + n); show(); }; row.appendChild(b); });
+    const z = el('button', 'q z', '안함'); z.onclick = () => { E.vals[k] = 0; show(); }; row.appendChild(z);
+    const c = el('button', 'q z', '정정'); c.onclick = () => { E.vals[k] = ''; show(); }; row.appendChild(c);
+    r.appendChild(row); sh.appendChild(r); show();
   });
-  ch.appendChild(bars); B.appendChild(ch);
-  if (d.ing && d.ing[st.kid]) B.appendChild(el('div', 'note', '📖 지금 읽는 중인 책 ' + d.ing[st.kid] + '권 (다 읽으면 권수에 들어가요)'));
-  const tot = el('div', 'note'); tot.textContent = '전체 기간 ' + s.total.n.toLocaleString() + '권 · ' + s.total.p.toLocaleString() + '쪽 (한글 ' + s.total.ko.toLocaleString() + ' · 영어 ' + s.total.en.toLocaleString() + ')'; B.appendChild(tot);
-  B.appendChild(el('div', 'note', '반복해서 읽은 책도 모두 포함해서 셉니다. 시간·단계별 통계는 구글 시트의 통계 탭에서 볼 수 있어요.'));
-  $('#mN').onclick = () => { st.mode = 'n'; drawStats(); }; $('#mP').onclick = () => { st.mode = 'p'; drawStats(); };
+  sh.appendChild(tot); upd();
+  const bt = el('div', 'btns');
+  const cx = el('button', '', '닫기'); cx.style.background = 'var(--line)'; cx.style.color = 'var(--tx)'; cx.onclick = () => { tm.ed = null; drawEd(); };
+  const sv = el('button', '', '저장'); sv.style.background = 'var(--ok)'; sv.style.color = '#fff';
+  sv.onclick = async () => {
+    sv.disabled = true; sv.textContent = '저장 중…';
+    try {
+      const r = await api('timeSave', { date: E.date, child: E.kid, vals: E.vals });
+      if (r.error) { toast(r.error === 'empty' ? '입력한 시간이 없어요' : '저장하지 못했어요'); sv.disabled = false; sv.textContent = '저장'; return; }
+      const kd = D.data[E.kid] = D.data[E.kid] || {}; kd[E.date] = D.items.reduce((a, it, k) => { a[it.i] = r.vals[it.i]; return a; }, new Array(8).fill(null));
+      cset('time', D); toast('저장했어요'); tm.ed = null; drawEd(); drawStats();
+    } catch (e) { toast('저장하지 못했어요'); sv.disabled = false; sv.textContent = '저장'; }
+  };
+  bt.appendChild(cx); bt.appendChild(sv); sh.appendChild(bt);
+  document.body.appendChild(host);
 }
 
 init();
