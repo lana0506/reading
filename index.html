@@ -129,6 +129,12 @@ nav button.on{color:var(--ok);font-weight:700}
 .sum .sm{color:var(--sub);font-size:14px;margin-top:4px;line-height:1.6}
 .blk{margin:0 12px 8px;background:var(--card);border-radius:14px;padding:12px 14px}
 .blk h3{margin:0 0 8px;font-size:15px}
+.mx{padding:10px 6px}.mxh{display:flex;justify-content:space-between;align-items:center;padding:0 8px 6px}.mxh h3{margin:0;font-size:15px}
+.ut{display:flex;gap:4px}.ut button{border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600}.ut button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.mxs{overflow-x:auto}.mxt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px;text-align:right}
+.mxt th,.mxt td{border:1px solid var(--line);padding:6px 1px;height:30px;font-variant-numeric:tabular-nums}.mxt th{background:#EFE3F7;color:#222;font-weight:700;text-align:center}
+.mxt th:first-child{width:50px;font-size:10px;white-space:nowrap}.mxt .tt{width:40px;font-weight:700;background:#F5EEFA;color:#222}.mxt tr.sum td,.mxt tr.sum th{background:#F5EEFA;color:#222;font-weight:700}
+.mxt td{padding-right:2px;background:var(--card)}
 .tbl{font-size:15px}.tbl .th,.tbl .tr{display:grid;grid-template-columns:1fr 80px 90px;align-items:center;padding:8px 4px}
 .tbl .th{color:var(--sub);font-size:12px;border-bottom:1px solid var(--line)}.tbl .th span:nth-child(n+2),.tbl .n{text-align:right}
 .tbl .tr{border-bottom:1px solid var(--line)}.tbl .tr:last-child{border:0}.tbl .n{font-weight:700;font-variant-numeric:tabular-nums}
@@ -265,7 +271,7 @@ nav button.on{color:var(--ok);font-weight:700}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v15';
+const APP_VER = 'app v17';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -920,10 +926,28 @@ function drawStats() {
   if (st.g === '전체' && Object.keys(byG).length) sm1.appendChild(el('div', 'sm', d.gubun.filter(g => byG[g]).map(g => g + ' ' + byG[g][0].toLocaleString() + '권').join(' · ')));
   if (!N) sm1.appendChild(el('div', 'sm', '이 기간에 읽은 책이 없어요.'));
   B.appendChild(sm1);
+  // 학년도: 잠수네처럼 단계 × 월 표
+  if (st.period === 'ay' && sel.length) {
+    const unit = st.unit || 'n', ix = unit === 'n' ? 'n' : 'p';
+    const months = []; for (let i = 0; i < 12; i++) { const mo = ((sm - 1 + i) % 12) + 1; months.push([mo, (st.ay + (mo < sm ? 1 : 0)) + '-' + pad2(mo)]); }
+    const cell = {}, rt = {}, ct = {}; let gt = 0;
+    sel.forEach(r => { const v = r[ix]; (cell[r.lv] = cell[r.lv] || {})[r.m] = (cell[r.lv][r.m] || 0) + v; rt[r.lv] = (rt[r.lv] || 0) + v; ct[r.m] = (ct[r.m] || 0) + v; gt += v; });
+    const lvs = (d.levels || []).concat(Object.keys(rt).filter(l => l && (d.levels || []).indexOf(l) < 0)).concat(['']).filter(l => rt[l]).reverse();
+    const blk = el('div', 'blk mx');
+    const hh = el('div', 'mxh'); hh.appendChild(el('h3', '', (st.g === '전체' ? '' : st.g + ' ') + '단계별 보기'));
+    const ut = el('div', 'ut'); [['n', '권수'], ['p', '쪽수']].forEach(([k, lb]) => { const b = el('button', unit === k ? 'on' : '', lb); b.onclick = () => { st.unit = k; drawStats(); }; ut.appendChild(b); });
+    hh.appendChild(ut); blk.appendChild(hh);
+    const sc = el('div', 'mxs'); const tb = el('table', 'mxt');
+    const f = v => v ? String(v) : '';
+    let h = '<tr><th>단계</th>' + months.map(m => '<th>' + m[0] + '</th>').join('') + '<th class="tt">계</th></tr>';
+    lvs.forEach(l => { h += '<tr><th>' + (l || '-') + '</th>' + months.map(m => { const v = (cell[l] || {})[m[1]]; return '<td>' + f(v) + '</td>'; }).join('') + '<td class="tt">' + rt[l] + '</td></tr>'; });
+    h += '<tr class="sum"><th>계</th>' + months.map(m => '<td>' + f(ct[m[1]]) + '</td>').join('') + '<td class="tt">' + gt + '</td></tr>';
+    tb.innerHTML = h; sc.appendChild(tb); blk.appendChild(sc); B.appendChild(blk);
+  }
   // 단계별
   const lvOrder = (d.levels || []).concat(Object.keys(byL).filter(l => l && (d.levels || []).indexOf(l) < 0)).concat(['']);
   const lvRows = lvOrder.filter(l => byL[l]);
-  if (lvRows.length) {
+  if (lvRows.length && st.period !== 'ay') {
     const blk = el('div', 'blk'); blk.appendChild(el('h3', '', '단계별'));
     const tb = el('div', 'tbl'); tb.innerHTML = '<div class="th"><span>단계</span><span>권수</span><span>쪽수</span></div>';
     lvRows.forEach((l, k) => {
@@ -934,7 +958,7 @@ function drawStats() {
     B.appendChild(blk);
   }
   // 월별(학년도) / 학년도별(전체)
-  if (st.period === 'ay' || st.period === 'all') {
+  if (st.period === 'all') {
     const g0 = st.g === '전체' ? all : all.filter(r => r.g === st.g);
     const blk = el('div', 'blk'); const list = [];
     if (st.period === 'ay') {
@@ -964,7 +988,8 @@ async function loadTime() {
   const c = cget('time');
   if (c && c.items) { tm.data = c; if (!tm.week) tm.week = mondayOf(c.today || today()); if (tab === 'stats') drawStats(); }
   try {
-    const from = addDays(mondayOf(today()), -7 * 25);
+    const smo = (cfg && cfg.sm) || 3, t0 = today(), ay0 = Number(t0.slice(0, 4)) - (Number(t0.slice(5, 7)) < smo ? 1 : 0), ays = ay0 + '-' + pad2(smo) + '-01', w25 = addDays(mondayOf(t0), -7 * 25);
+    const from = ays < w25 ? ays : w25;
     const r = await api('timeLoad', { from: from }); if (r.error) throw new Error(r.error);
     tm.data = r; cset('time', r); if (!tm.week) tm.week = mondayOf(r.today || today());
     if (tab === 'stats' && st.view === 'time') drawStats();
@@ -1018,7 +1043,37 @@ function drawTime(B) {
     r.onclick = () => { tm.week = m2; drawStats(); window.scrollTo(0, 0); }; wl.appendChild(r);
   }
   B.appendChild(wl);
+  drawTimeMonth(B, kid);
   B.appendChild(el('div', 'note', '영어 합계·영어 외 합계에 어떤 항목이 들어갈지는 구글 시트 [설정] 탭 K열(합계 묶음)에서 고칠 수 있어요. K10~K17에 영어 / 영어외 / 빈칸(합계에만 포함)을 적어요.'));
+}
+// 월별 전체통계: 학년도의 월별 '기록한 날 기준 일평균' (잠수네 월별 전체통계와 같은 모양)
+function fmtC(m) { if (m == null || !isFinite(m) || m <= 0) return ''; m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ':' + pad2(m % 60) : String(m); }
+function drawTimeMonth(B, kid) {
+  const D = tm.data, kd = D.data[kid] || {}, td = D.today || today();
+  const sm = (st.data && st.data.sm) || 3, ay = Number(td.slice(0, 4)) - (Number(td.slice(5, 7)) < sm ? 1 : 0);
+  const months = []; for (let i = 0; i < 12; i++) { const mo = ((sm - 1 + i) % 12) + 1; months.push([mo, (ay + (mo < sm ? 1 : 0)) + '-' + pad2(mo)]); }
+  const dates = Object.keys(kd);
+  const items = D.items, nI = items.length;
+  const agg = {}; // key -> {days, sums[nI]}
+  const add = (k, arr) => { const a = agg[k] = agg[k] || { d: 0, s: new Array(nI).fill(0) }; a.d++; for (let i = 0; i < nI; i++) a.s[i] += arr[i] || 0; };
+  dates.forEach(ds => { const m = ds.slice(0, 7); if (m >= months[0][1] && m <= months[11][1]) { add(m, kd[ds]); add('all', kd[ds]); } });
+  if (!agg.all) return;
+  const blk = el('div', 'blk mx'); const hh = el('div', 'mxh'); hh.appendChild(el('h3', '', ay + '학년도 월별 전체통계')); blk.appendChild(hh);
+  const sc = el('div', 'mxs'), tb = el('table', 'mxt');
+  const val = (k, idxs) => { const a = agg[k]; if (!a || !a.d) return ''; return fmtC(idxs.reduce((x, i) => x + a.s[i], 0) / a.d); };
+  const keys = months.map(m => m[1]).concat(['all']);
+  let h = '<tr><th>구분</th>' + months.map(m => '<th>' + m[0] + '</th>').join('') + '<th class="tt">연간</th></tr>';
+  h += '<tr><th>기록일수</th>' + keys.map(k => '<td' + (k === 'all' ? ' class="tt"' : '') + '>' + (agg[k] ? agg[k].d : '') + '</td>').join('') + '</tr>';
+  const row = (nm, idxs, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + nm + '</th>' + keys.map(k => '<td' + (k === 'all' ? ' class="tt"' : '') + '>' + val(k, idxs) + '</td>').join('') + '</tr>';
+  const en = items.filter(it => it.group === '영어'), ot = items.filter(it => it.group !== '영어');
+  const used = it => dates.some(ds => kd[ds][it.i] > 0);
+  en.filter(it => used(it)).forEach(it => { h += row(it.name, [it.i]); });
+  if (en.length) h += row('영어 소계', en.map(it => it.i), 'sum');
+  ot.filter(it => it.group || used(it)).forEach(it => { h += row(it.name, [it.i]); });
+  h += row('총시간', items.map(it => it.i), 'sum');
+  tb.innerHTML = h; sc.appendChild(tb); blk.appendChild(sc);
+  blk.appendChild(el('div', 'note', '기록한 날 기준 하루 평균이에요. 60분 이상은 시:분 (예 1:06 = 1시간 6분), 그 아래는 분이에요.'));
+  B.appendChild(blk);
 }
 // ---- 입력창 ----
 function openEd(date) {
