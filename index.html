@@ -129,6 +129,10 @@ nav button.on{color:var(--ok);font-weight:700}
 .sum .sm{color:var(--sub);font-size:14px;margin-top:4px;line-height:1.6}
 .blk{margin:0 12px 8px;background:var(--card);border-radius:14px;padding:12px 14px}
 .blk h3{margin:0 0 8px;font-size:15px}
+.tbl{font-size:15px}.tbl .th,.tbl .tr{display:grid;grid-template-columns:1fr 80px 90px;align-items:center;padding:8px 4px}
+.tbl .th{color:var(--sub);font-size:12px;border-bottom:1px solid var(--line)}.tbl .th span:nth-child(n+2),.tbl .n{text-align:right}
+.tbl .tr{border-bottom:1px solid var(--line)}.tbl .tr:last-child{border:0}.tbl .n{font-weight:700;font-variant-numeric:tabular-nums}
+.lvchip{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:8px;font-size:14px;color:#222}
 .lr{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:14px}
 .lr .bg{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
 .lr .bg i{display:block;height:100%;border-radius:6px;background:#5B8FC9}
@@ -261,7 +265,7 @@ nav button.on{color:var(--ok);font-weight:700}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v13';
+const APP_VER = 'app v15';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -737,7 +741,7 @@ function ensurePlan() {
   if (planBusy) return planBusy;
   planBusy = (async () => {
     const c = await idb.get('plan');
-    if (c && c.rows) { planSet(c); if (Date.now() - (c.ts || 0) > 6 * 3600 * 1000) refreshPlan(); return true; }
+    if (c && c.rows) { planSet(c); if (!c.rows[0] || c.rows[0].length < 8) { await refreshPlan(); return true; } if (Date.now() - (c.ts || 0) > 6 * 3600 * 1000) refreshPlan(); return true; }
     try { const d = await api('planAll'); if (d.error) throw new Error(d.error); d.ts = Date.now(); idb.set('plan', d); planSet(d); return true; }
     catch (e) { return false; } finally { planBusy = null; }
   })();
@@ -745,7 +749,7 @@ function ensurePlan() {
   return planBusy;
 }
 async function refreshPlan() {
-  try { const d = await api('planAll'); if (d && !d.error) { d.ts = Date.now(); idb.set('plan', d); const keep = { g: plan.g, m: plan.m, w: plan.w, p: plan.p }; planSet(d); Object.assign(plan, keep); } } catch (e) {}
+  try { const d = await api('planAll'); if (d && !d.error) { d.ts = Date.now(); idb.set('plan', d); const keep = { g: plan.g, m: plan.m, w: plan.w, p: plan.p }; planSet(d); Object.assign(plan, keep); try { if (sub === 'plan' && typeof loadPlan === 'function') loadPlan(); } catch (e) {} } } catch (e) {}
 }
 const rdCache = {};
 const rdKey = x => (x.i || '') + '|' + normJs(x.t) + '|' + normJs(x.a);
@@ -921,12 +925,12 @@ function drawStats() {
   const lvRows = lvOrder.filter(l => byL[l]);
   if (lvRows.length) {
     const blk = el('div', 'blk'); blk.appendChild(el('h3', '', '단계별'));
-    const mx = Math.max(1, ...lvRows.map(l => byL[l][0]));
-    lvRows.forEach(l => {
-      const r = el('div', 'lr'); r.appendChild(el('div', 'nm', l || '단계 없음'));
-      const bg = el('div', 'bg'); const i = el('i'); i.style.width = (byL[l][0] / mx * 100) + '%'; bg.appendChild(i); r.appendChild(bg);
-      const v = el('div', 'vl'); v.innerHTML = '<b>' + byL[l][0].toLocaleString() + '권</b> · ' + byL[l][1].toLocaleString() + '쪽'; r.appendChild(v); blk.appendChild(r);
+    const tb = el('div', 'tbl'); tb.innerHTML = '<div class="th"><span>단계</span><span>권수</span><span>쪽수</span></div>';
+    lvRows.forEach((l, k) => {
+      const r = el('div', 'tr'); const c1 = el('span'); const ch = el('b', 'lvchip', l || '-'); ch.style.background = 'hsl(' + ((k * 37) % 360) + ',55%,86%)'; c1.appendChild(ch); r.appendChild(c1);
+      r.appendChild(el('span', 'n', byL[l][0].toLocaleString())); r.appendChild(el('span', 'n', byL[l][1].toLocaleString())); tb.appendChild(r);
     });
+    blk.appendChild(tb);
     B.appendChild(blk);
   }
   // 월별(학년도) / 학년도별(전체)
@@ -940,12 +944,9 @@ function drawStats() {
       blk.appendChild(el('h3', '', '학년도별'));
       ays.slice().reverse().forEach(y => { let n = 0, p = 0; g0.forEach(r => { if (ayOf(r.m, sm) === y) { n += r.n; p += r.p; } }); if (n) list.push([y + '학년도', n, p]); });
     }
-    const mx = Math.max(1, ...list.map(x => x[1]));
-    list.forEach(x => {
-      const r = el('div', 'lr'); r.appendChild(el('div', 'nm', x[0]));
-      const bg = el('div', 'bg'); const i = el('i'); i.style.width = (x[1] / mx * 100) + '%'; i.style.background = '#5B9E4D'; bg.appendChild(i); r.appendChild(bg);
-      const v = el('div', 'vl'); v.innerHTML = '<b>' + x[1].toLocaleString() + '권</b> · ' + x[2].toLocaleString() + '쪽'; r.appendChild(v); blk.appendChild(r);
-    });
+    const tb = el('div', 'tbl'); tb.innerHTML = '<div class="th"><span>' + (st.period === 'ay' ? '월' : '학년도') + '</span><span>권수</span><span>쪽수</span></div>';
+    list.forEach(x => { const r = el('div', 'tr'); r.appendChild(el('span', '', x[0])); r.appendChild(el('span', 'n', x[1] ? x[1].toLocaleString() : '-')); r.appendChild(el('span', 'n', x[2] ? x[2].toLocaleString() : '-')); tb.appendChild(r); });
+    blk.appendChild(tb);
     if (list.length) B.appendChild(blk);
   }
   if (d.ing && d.ing[kid]) B.appendChild(el('div', 'note', '📖 지금 읽는 중인 책 ' + d.ing[kid] + '권 (다 읽으면 권수에 들어가요)'));
