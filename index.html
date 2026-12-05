@@ -120,8 +120,8 @@ nav button.on{color:var(--ok);font-weight:700}
 .tg-ing{background:#E4D5F7}
 .bk .acts{display:flex;flex-direction:column;gap:6px}
 .bk .fin{flex:none;border:0;background:var(--ok);color:#fff;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700}
-.per{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}
-.per button{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.per{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px;overflow:visible}
+.per button{flex:none;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
 .per button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .per select{flex:none;font:inherit;padding:8px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--tx)}
 .sum{margin:0 12px 8px;background:var(--card);border-radius:14px;padding:14px}
@@ -261,7 +261,7 @@ nav button.on{color:var(--ok);font-weight:700}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v10';
+const APP_VER = 'app v13';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -449,7 +449,7 @@ function drawHome() {
     ingRows.forEach(r => {
       const b = el('div', 'bk'); b.appendChild(cover(r.isbn));
       const tx = el('div', 'tx'); tx.appendChild(el('div', 'tt', r.title));
-      const ss = el('div', 'ss'); ss.textContent = [r.child, r.gubun, r.n + '번 읽음', '마지막 ' + r.last.slice(5).replace('-', '/')].join(' · ');
+      const ss = el('div', 'ss'); ss.textContent = [r.child, r.gubun, r.n + '번 읽음', r.pos ? r.pos + '쪽까지' : '', '마지막 ' + r.last.slice(5).replace('-', '/')].join(' · ');
       tx.appendChild(ss); b.appendChild(tx);
       const ac = el('div', 'acts');
       const fin = el('button', 'fin', '다 읽음');
@@ -553,7 +553,7 @@ function card(it) {
   const inf = el('div', 'info');
   const tag = (txt, cls) => inf.appendChild(el('span', 'tag ' + cls, txt));
   if (it.weekly) it.weekly.split(' · ').forEach(w => w.indexOf('⭐') === 0 ? tag(w, 'tb') : tag(w.replace('📌', '🍃'), 'tw'));
-  (it.ing || []).forEach(x => tag('📖 ' + x.name + ' 읽는 중 (' + x.n + '번째)', 'tg-ing'));
+  (it.ing || []).forEach(x => tag('📖 ' + x.name + ' 읽는 중 (' + x.n + '번째' + (x.pos ? ' · ' + x.pos + '쪽까지' : '') + ')', 'tg-ing'));
   const rd = it.readers || [];
   if (it.found !== false && (it.weekly || rd.length || it.state === 'done') && it.isbn) {
     cfg.names.forEach((n, i) => {
@@ -577,6 +577,18 @@ function card(it) {
     b.onclick = () => { it.status = k; persist(); updateCard(it); }; sg.appendChild(b);
   });
   c.appendChild(sg);
+  if (it.status === 'ing') {
+    const mine = (it.ing || []).find(x => x.name === it.child);
+    if (it.from == null || it.from === '') it.from = mine && mine.pos ? mine.pos + 1 : 1;
+    const pr = el('div', 'opts'); pr.style.marginTop = '8px';
+    pr.appendChild(el('span', 'ss', '읽은 쪽'));
+    const f = el('input', 'p'); f.type = 'number'; f.inputMode = 'numeric'; f.placeholder = '시작'; f.value = it.from; f.oninput = () => { it.from = f.value; persist(); }; pr.appendChild(f);
+    pr.appendChild(el('span', 'ss', '~'));
+    const e = el('input', 'p'); e.type = 'number'; e.inputMode = 'numeric'; e.placeholder = '끝'; e.value = it.to || ''; e.oninput = () => { it.to = e.value; persist(); }; pr.appendChild(e);
+    pr.appendChild(el('span', 'ss', '쪽'));
+    c.appendChild(pr);
+    if (mine && mine.pos) c.appendChild(el('div', 'note', '지난번에 ' + mine.pos + '쪽까지 읽었어요'));
+  }
   return c;
 }
 function render() { const l = $('#list'); l.innerHTML = ''; items.forEach(it => l.appendChild(card(it))); updateBar(); }
@@ -695,7 +707,7 @@ $('#saveBtn').onclick = async () => {
   if (!items.length) return;
   if (items.some(i => !i.title.trim())) { toast('제목이 비어 있는 책이 있어요'); return; }
   const b = $('#saveBtn'); b.disabled = true; b.textContent = '저장 중…';
-  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: i.pages, status: i.status === 'ing' ? 'ing' : 'done' }));
+  const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: i.pages, status: i.status === 'ing' ? 'ing' : 'done', to: i.status === 'ing' ? (Number(i.to) || 0) : 0 }));
   try {
     const r = await api('save', { batch: hash(JSON.stringify(payload)), items: payload });
     if (r.error) toast('저장 오류: ' + r.error);
@@ -759,10 +771,10 @@ async function peekScan(code) {
   const draw = (title, author, weeklyTags, extra) => {
     c.innerHTML = '';
     const hd = el('div', 'hd'); hd.appendChild(cover(code));
-    const tx = el('div'); tx.style.minWidth = 0; tx.appendChild(el('div', 'tt', title)); tx.appendChild(el('div', 'ss', author || ''));
+    const tx = el('div'); tx.style.minWidth = 0; tx.appendChild(el('div', 'tt', title)); tx.appendChild(el('div', 'ss', [extra && extra.cat, author, extra && extra.pub, extra && extra.level].filter(Boolean).join(' · ')));
     const inf = el('div'); weeklyTags.forEach(([t, cl]) => inf.appendChild(el('span', 'tag ' + cl, t)));
     if (!weeklyTags.length) inf.appendChild(el('span', 'tag tn', '위클리·베스트 목록에 없어요'));
-    const rd = el('div'); rd.className = 'rdbox'; if (extra) { (extra.ing || []).forEach(x => rd.appendChild(el('span', 'tag tg-ing', '📖 ' + x.name + ' 읽는 중 (' + x.n + '번째)'))); readerTags(rd, extra.readers || []); } else rd.appendChild(el('span', 'tag tn', '읽은 기록 확인 중…'));
+    const rd = el('div'); rd.className = 'rdbox'; if (extra) { (extra.ing || []).forEach(x => rd.appendChild(el('span', 'tag tg-ing', '📖 ' + x.name + ' 읽는 중 (' + x.n + '번째' + (x.pos ? ' · ' + x.pos + '쪽까지' : '') + ')'))); readerTags(rd, extra.readers || []); } else rd.appendChild(el('span', 'tag tn', '읽은 기록 확인 중…'));
     tx.appendChild(inf); tx.appendChild(rd); hd.appendChild(tx); c.appendChild(hd);
     const ad = el('button', 'add', '📚 입력 목록에 담기 (' + cur.child + ' · ' + cur.gubun + ')');
     ad.onclick = () => { addItem(code); toast('입력 목록에 담았어요 (책 입력 탭)'); ad.disabled = true; };
@@ -770,7 +782,7 @@ async function peekScan(code) {
   };
   await ensurePlan();                                  // 폰에 저장된 목록에서 먼저 찾기 → 바로 표시
   const hits = (plan.byIsbn && plan.byIsbn[code]) || [];
-  if (hits.length) draw(hits[0].t, hits[0].a, hits.map(planTag), null);
+  if (hits.length) draw(hits[0].t, [hits[0].c, hits[0].a, hits[0].lv].filter(Boolean).join(' · '), hits.map(planTag), null);
   else c.innerHTML = '<div class="load">' + code + ' 찾는 중…</div>';
   let r = null;
   try { r = await api('peek', { isbn: code }); } catch (e) { r = null; }
