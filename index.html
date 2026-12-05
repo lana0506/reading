@@ -227,7 +227,7 @@ nav button.on{color:var(--ok);font-weight:700}
     <div id="pRes"></div>
     <div class="srch"><input id="pq" type="search" placeholder="제목으로 검색 (위클리·베스트 전체)"></div>
     <div class="filters" id="pf"><select id="pg"></select><select id="pm"></select></div>
-    <div class="filters" id="pf2"><select id="pw"></select><select id="pp"></select></div>
+    <div class="filters" id="pf2"><select id="pp"></select></div>
     <div id="pList"></div>
   </div>
 </section>
@@ -261,7 +261,7 @@ nav button.on{color:var(--ok);font-weight:700}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v9';
+const APP_VER = 'app v10';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -715,7 +715,7 @@ const normJs = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''
 let planBusy = null;
 function planSet(d) {
   const W = d.weeks || 4;
-  plan.rows = d.rows.map(r => { const b = r[1]; return { g: r[0], b: b, mo: b ? Math.ceil(b / W) : 0, wk: b ? ((b - 1) % W) + 1 : 0, p: r[2], lv: r[3], t: r[4], a: r[5], i: r[6], nt: normJs(r[4]) }; });
+  plan.rows = d.rows.map(r => { const b = r[1]; return { g: r[0], b: b, mo: b ? Math.ceil(b / W) : 0, wk: b ? ((b - 1) % W) + 1 : 0, p: r[2], lv: r[3], t: r[4], a: r[5], i: r[6], c: r[7] || '', nt: normJs(r[4]) }; });
   plan.byIsbn = {}; plan.rows.forEach(r => { if (r.i) (plan.byIsbn[r.i] = plan.byIsbn[r.i] || []).push(r); });
   plan.groups = d.groups; plan.W = W;
   if (!plan.g || !d.groups.some(g => g.group === plan.g)) { plan.g = (d.groups[0] || {}).group || ''; plan.m = 1; plan.w = 0; plan.p = 0; }
@@ -750,7 +750,7 @@ async function fillReaders(list, boxes) {
 function readerTags(host, rds) {
   cfg.names.forEach((n, i) => { const rd = rds.find(z => z.name === n); host.appendChild(el('span', 'tag t' + (rd ? i : 'n'), rd ? n + ' ✓ ' + rd.n + '회 · ' + rd.last.slice(5).replace('-', '/') : n + ' 안 읽음')); });
 }
-const planTag = x => /베스트/.test(x.g) ? ['⭐ ' + x.g, 'tb'] : ['🍃 ' + x.g + (x.mo ? ' Month ' + x.mo + ' ' + x.wk + '주' : '') + (x.p ? ' Plan ' + x.p : ''), 'tw'];
+const planTag = x => /베스트/.test(x.g) ? ['⭐ ' + x.g, 'tb'] : ['🍃 ' + x.g + (x.mo ? ' Month ' + x.mo : '') + (x.p ? ' Plan ' + x.p : ''), 'tw'];
 
 /* 바코드로 위클리·베스트 찾기 (입력 목록에 넣지 않고 조회만) */
 async function peekScan(code) {
@@ -795,30 +795,28 @@ function drawPlanFilters() {
   fillSel($('#pg'), G.map(g => g.group), x => (/베스트/.test(x) ? '⭐ ' : '🍃 ') + x, plan.g);
   const g = G.find(x => x.group === plan.g) || G[0];
   const months = g.maxMonth ? Array.from({ length: g.maxMonth }, (_, i) => i + 1) : [];
-  const weeks = g.maxWeek ? [0].concat(Array.from({ length: g.maxWeek }, (_, i) => i + 1)) : [];
+  const weeks = [];
   const plans = g.maxPlan ? [0].concat(Array.from({ length: g.maxPlan }, (_, i) => i + 1)) : [];
-  $('#pm').classList.toggle('hide', !months.length); $('#pw').classList.toggle('hide', !weeks.length); $('#pp').classList.toggle('hide', !plans.length);
+  $('#pm').classList.toggle('hide', !months.length); $('#pp').classList.toggle('hide', !plans.length);
   if (months.length) fillSel($('#pm'), months, x => 'Month ' + x, plan.m);
-  if (weeks.length) fillSel($('#pw'), weeks, x => x ? x + '주' : '전체 주', plan.w || 0);
   if (plans.length) fillSel($('#pp'), plans, x => x ? 'Plan ' + x : '전체 Plan', plan.p || 0);
   $('#pf').classList.remove('hide'); $('#pf2').classList.toggle('hide', !(weeks.length || plans.length));
   loadPlan();
 }
 $('#pg').onchange = e => { plan.g = e.target.value; plan.m = 1; plan.w = 0; plan.p = 0; $('#pq').value = ''; drawPlanFilters(); };
 $('#pm').onchange = e => { plan.m = +e.target.value; loadPlan(); };
-$('#pw').onchange = e => { plan.w = +e.target.value; loadPlan(); };
 $('#pp').onchange = e => { plan.p = +e.target.value; loadPlan(); };
 let pqT = null;
 $('#pq').oninput = () => { clearTimeout(pqT); pqT = setTimeout(loadPlan, 250); };
 function loadPlan() {
   if (!plan.rows) return;
   const q = normJs($('#pq').value);
-  $('#pf').classList.toggle('hide', !!q); $('#pf2').classList.toggle('hide', !!q || !(plan.groups.find(x => x.group === plan.g) || {}).maxWeek);
+  $('#pf').classList.toggle('hide', !!q); $('#pf2').classList.toggle('hide', !!q || !(plan.groups.find(x => x.group === plan.g) || {}).maxPlan);
   let rows;
   if (q) rows = plan.rows.filter(r => r.nt.indexOf(q) >= 0);
   else {
     const g = plan.groups.find(x => x.group === plan.g) || {};
-    rows = plan.rows.filter(r => r.g === plan.g && (!g.maxMonth || r.mo === plan.m) && (!plan.w || r.wk === plan.w) && (!plan.p || r.p === plan.p));
+    rows = plan.rows.filter(r => r.g === plan.g && (!g.maxMonth || r.mo === plan.m) && (!plan.p || r.p === plan.p));
   }
   drawPlan(rows.slice(0, 150), !!q, rows.length > 150);
 }
@@ -829,10 +827,10 @@ function drawPlan(rows, isSearch, more) {
   const boxes = [];
   let lastKey = '';
   rows.forEach(x => {
-    if (!isSearch && !/베스트/.test(x.g)) { const k = x.wk + '-' + x.p; if (k !== lastKey) { lastKey = k; const sh = el('div', 'gh'); sh.appendChild(el('span', '', (plan.w ? '' : x.wk + '주 · ') + 'Plan ' + x.p)); L.appendChild(sh); } }
+    if (!isSearch && !/베스트/.test(x.g)) { const k = x.p; if (k !== lastKey) { lastKey = k; const sh = el('div', 'gh'); sh.appendChild(el('span', '', 'Plan ' + x.p)); L.appendChild(sh); } }
     const b = el('div', 'bk'); b.appendChild(cover(x.i));
     const tx = el('div', 'tx'); tx.appendChild(el('div', 'tt', x.t));
-    const ss = el('div', 'ss'); ss.textContent = [isSearch ? planTag(x)[0].replace(/^[🍃⭐] /, '') : '', x.a, x.lv].filter(Boolean).join(' · '); tx.appendChild(ss);
+    const ss = el('div', 'ss'); ss.textContent = [isSearch ? planTag(x)[0].replace(/^[🍃⭐] /, '') : '', x.c, x.a, x.lv].filter(Boolean).join(' · '); tx.appendChild(ss);
     const inf = el('div'); const rd = rdCache[rdKey(x)]; if (rd) readerTags(inf, rd); else inf.appendChild(el('span', 'tag tn', '…'));
     boxes.push(inf); tx.appendChild(inf); b.appendChild(tx); L.appendChild(b);
   });
