@@ -287,6 +287,9 @@ table.yg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;t
 .fb .fth{flex:none;width:33px;height:45px;border-radius:3px;background-color:#e1e4e8;background-repeat:no-repeat}
 .fb .ftx{flex:1;min-width:0}.fb .ft{font-weight:700;font-size:14px;word-break:break-word}.fb .ft i{font-style:normal;color:var(--sub);font-weight:400}.fb .fs{font-size:11.5px;color:var(--sub);margin-top:1px}
 .fb .flv{flex:none;font-weight:800;font-size:12px;color:#7c3aed;background:#f1e8ff;border-radius:6px;padding:3px 6px}
+.fb .ft b.seen{background:#fff200;padding:0 2px}
+.rstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}.rstrip::-webkit-scrollbar{display:none}
+.rstrip button{flex:none;width:62px;border:0;background:none;padding:0;text-align:center;font:inherit}.rstrip .rth{width:56px;height:76px;border-radius:5px;background-color:#e1e4e8;background-repeat:no-repeat;margin:0 auto;border:1px solid #ccc}.rstrip .rtt{font-size:10px;line-height:1.2;margin-top:3px;max-height:2.4em;overflow:hidden;word-break:break-word;color:var(--tx)}
 html,body{overflow-x:hidden;max-width:100%}
 #ser{position:fixed;inset:0;z-index:125;overflow-x:hidden;max-width:100vw;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 110px}
 #ser .top{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:6px 0 8px;gap:8px}
@@ -402,7 +405,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v40';
+const APP_VER = 'app v42';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -688,9 +691,14 @@ async function drawRecent() {
   const key = cur.child, paint = () => {
     box.innerHTML = ''; const L = rcCache[key] || []; if (!L.length) return;
     box.appendChild(el('div', 'rh', '※ 최근 흘려듣기 목록 (누르면 담겨요)'));
-    L.forEach(x => { const b = el('button', 'rc', (x.level ? '[' + x.level + '] ' : '') + x.title); b.onclick = () => addPre(x); box.appendChild(b); });
+    const sp = el('div', 'rstrip'); box.appendChild(sp);
+    L.forEach(x => {
+      const b = el('button', 'rcp'); const i = flowIndexOf(x.title); const th = el('div', 'rth');
+      if (i >= 0 && flow.data.it[i][5]) { const [TW, TH, C, PER] = flow.data.tile, sc = 56 / TW, n = Math.floor(i / PER), k = i % PER; th.style.backgroundImage = 'url(flow' + (n + 1) + '.jpg?v=' + encodeURIComponent(APP_VER) + ')'; th.style.backgroundSize = (C * TW * sc) + 'px ' + (30 * TH * sc) + 'px'; th.style.backgroundPosition = (-(k % C) * TW * sc) + 'px ' + (-Math.floor(k / C) * TH * sc) + 'px'; }
+      b.appendChild(th); b.appendChild(el('div', 'rtt', x.title.replace(/\s*\(.*$/, ''))); b.onclick = () => addPre(x); sp.appendChild(b);
+    });
   };
-  paint();
+  paint(); flowLoad().then(() => { if (cur.gubun === '흘려듣기' && cur.child === key) paint(); });
   try { const r = await api('recent', { child: cur.child, gubun: '흘려듣기' }); if (r && r.items) { rcCache[key] = r.items; if (cur.gubun === '흘려듣기' && cur.child === key) paint(); } } catch (e) {}
 }
 const pk = { rows: [], per: 'd1', sort: 'series', sel: {}, key: '' };
@@ -793,15 +801,19 @@ function card(it) {
   top.lastChild.onclick = () => { items = items.filter(x => x.id !== it.id); c.remove(); persist(); };
   c.appendChild(top);
   if (it.state === 'loading') { c.appendChild(el('div', 'load', '책 정보 찾는 중…')); return c; }
-  const hd = el('div', 'hd'); hd.appendChild(cover(it.isbn));
+  const hd = el('div', 'hd'); let fcv = null;
+  if (it.gubun === '흘려듣기' && flow.data) { const i = flowIndexOf(it.title); if (i >= 0 && flow.data.it[i][5]) { const [TW, TH, C, PER] = flow.data.tile, sc = 58 / TW, n = Math.floor(i / PER), k = i % PER; fcv = el('div', 'fth'); fcv.style.cssText = 'flex:none;width:58px;height:79px;border-radius:4px;background-repeat:no-repeat;background-image:url(flow' + (n + 1) + '.jpg?v=' + encodeURIComponent(APP_VER) + ');background-size:' + (C * TW * sc) + 'px ' + (30 * TH * sc) + 'px;background-position:' + (-(k % C) * TW * sc) + 'px ' + (-Math.floor(k / C) * TH * sc) + 'px'; } }
+  hd.appendChild(fcv || cover(it.isbn));
   const col = el('div', 'col');
   const t = el('input', 't'); t.placeholder = '제목을 입력하세요'; t.value = it.title;
   t.oninput = () => { it.title = t.value; persist(); }; col.appendChild(t);
   const ap = el('div', 'opts');
   const au = el('input', 't'); au.placeholder = '작가'; au.value = it.author || ''; au.oninput = () => { it.author = au.value; persist(); }; ap.appendChild(au);
   const pu = el('input', 't'); pu.placeholder = '출판사'; pu.value = it.publisher || ''; pu.oninput = () => { it.publisher = pu.value; persist(); }; ap.appendChild(pu);
-  col.appendChild(ap); hd.appendChild(col); c.appendChild(hd);
+  if (it.gubun === '흘려듣기') { if (it.info) col.appendChild(el('div', 'ss', it.info)); } else col.appendChild(ap);
+  hd.appendChild(col); c.appendChild(hd);
   if (it.state === 'done' && it.isbn && !it.found && !it.author && !it.publisher) c.appendChild(titleFinder(it));
+  if (it.gubun === '흘려듣기' && it.seenN) c.appendChild(el('div', 'note', '👀 전에 ' + it.seenN + '번 봤어요 (마지막 ' + String(it.seenLast).slice(5).replace('-', '/') + ')'));
   const inf = el('div', 'info');
   const tag = (txt, cls) => inf.appendChild(el('span', 'tag ' + cls, txt));
   if (it.weekly) it.weekly.split(' · ').forEach(w => w.indexOf('⭐') === 0 ? tag(w, 'tb') : tag(w.replace('📌', '🍃'), 'tw'));
@@ -821,8 +833,7 @@ function card(it) {
   const mark = () => lv.classList.toggle('need', !lv.value); mark();
   lv.onchange = () => { it.level = lv.value; mark(); persist(); }; o.appendChild(lv);
   if (it.gubun === '영어책' || it.gubun === '집중듣기') { const kd = el('select'); opt(kd, cfg.kinds, it.kind, '종류'); kd.onchange = () => { it.kind = kd.value; persist(); }; o.appendChild(kd); }
-  const p = el('input', 'p'); p.type = 'number'; p.inputMode = 'numeric'; p.placeholder = '쪽'; p.value = it.pages || '';
-  p.oninput = () => { it.pages = p.value; persist(); }; o.appendChild(p);
+  if (it.gubun !== '흘려듣기') { const p = el('input', 'p'); p.type = 'number'; p.inputMode = 'numeric'; p.placeholder = '쪽'; p.value = it.pages || ''; p.oninput = () => { it.pages = p.value; persist(); }; o.appendChild(p); }
   c.appendChild(o);
   const sg = el('div', 'stseg');
   [['done', '✅ 다 읽음', 'd'], ['ing', '📖 읽는 중', 'i']].forEach(([k, lb, cl]) => {
@@ -1926,7 +1937,8 @@ function drawEd() {
 }
 
 /* ---------- 흘려듣기 검색 (잠수네 영상 5천여 편: flow.json + flow1~6.jpg) ---------- */
-const JDL = ['JD9', 'JD8', 'JD7', 'JD6', 'JD5', 'JD4', 'JD3', 'JD2', 'JD1', 'JD-'];
+const fmMin = m => m ? (m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분') : '';
+const JDL = ['JD10', 'JD9', 'JD8', 'JD7', 'JD6', 'JD5', 'JD4', 'JD3', 'JD2', 'JD1', 'JD-'];
 const flow = { data: null, loading: null, q: '' };
 function flowLoad() {
   if (flow.data) return Promise.resolve(flow.data);
@@ -1934,6 +1946,26 @@ function flowLoad() {
     j.nk = j.it.map(r => normJs(r[1] + ' ' + r[2])); flow.data = j; return j;
   }).catch(e => { flow.loading = null; return null; });
   return flow.loading;
+}
+const fseen = {};
+async function flowSeenLoad(force) {
+  const kid = cur.child; if (!kid) return;
+  if (!fseen[kid]) { const c = cget('fs_' + kid); if (c) fseen[kid] = c; }
+  if (!force && fseen[kid] && fseen[kid].t && Date.now() - fseen[kid].t < 60000) return;
+  try { const r = await api('flowSeen', { child: kid }); const m = {}; ((r && r.items) || []).forEach(x => { m[normJs(x[0])] = [x[1], x[2]]; }); fseen[kid] = { t: Date.now(), m }; cset('fs_' + kid, fseen[kid]); } catch (e) {}
+}
+function flowSeenOf(r) {
+  const m = (fseen[cur.child] || {}).m; if (!m) return null;
+  const full = normJs(r[1] + (r[2] ? ' (' + r[2] + ')' : '')), en = normJs(r[1]);
+  if (m[full]) return m[full]; if (m[en]) return m[en];
+  if (en.length >= 6) for (const k in m) if (k.indexOf(en) === 0) return m[k];
+  return null;
+}
+function flowIndexOf(title) {
+  const d = flow.data; if (!d) return -1;
+  if (!d.by) { d.by = {}; d.it.forEach((r, i) => { const f = normJs(r[1] + (r[2] ? ' (' + r[2] + ')' : '')), e = normJs(r[1]); if (!(f in d.by)) d.by[f] = i; if (!(e in d.by)) d.by[e] = i; }); }
+  const k = normJs(title); if (k in d.by) return d.by[k];
+  const j = k.indexOf('('); return -1;
 }
 function flowThumb(i) {
   const d = flow.data, [TW, TH, C, PER] = d.tile, n = Math.floor(i / PER), k = i % PER, sc = 33 / TW, th = el('div', 'fth');
@@ -1950,7 +1982,7 @@ function drawFlow() {
   const run = async () => {
     flow.q = inp.value; L.innerHTML = ''; note.textContent = '';
     const q = inp.value.trim(); if (!q) return;
-    note.textContent = '불러오는 중…'; const d = await flowLoad();
+    note.textContent = '불러오는 중…'; const d = await flowLoad(); await Promise.race([flowSeenLoad(), new Promise(r => setTimeout(r, 2500))]);
     if (!d) { note.textContent = '검색 목록을 불러오지 못했어요. (flow.json 파일이 GitHub에 올라가 있는지 확인해 주세요)'; return; }
     if (inp.value.trim() !== q) return;
     const toks = q.toLowerCase().split(/\s+/).map(normJs).filter(Boolean), nq = normJs(q); if (!toks.length) { note.textContent = ''; return; }
@@ -1960,8 +1992,8 @@ function drawFlow() {
     note.textContent = hit.length ? '검색 결과 ' + hit.length + '개' + (hit.length > 40 ? ' (위 40개만 보여요)' : '') + ' · 누르면 담겨요' : '찾지 못했어요. 영어 제목이나 한글 제목의 일부만 적어 보세요. 없으면 아래 「＋ 바코드 없는 책」으로 직접 적어도 돼요.';
     hit.slice(0, 40).forEach(([, i]) => {
       const r = d.it[i], b = el('button', 'fr'); b.appendChild(flowThumb(i));
-      const tx = el('div', 'ftx'), t = el('div', 'ft', r[1]); if (r[2]) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('i', '', '(' + r[2] + ')')); }
-      tx.appendChild(t); tx.appendChild(el('div', 'fs', [d.ty[r[3]], r[4]].filter(Boolean).join(' · '))); b.appendChild(tx);
+      const sn = flowSeenOf(r), tx = el('div', 'ftx'), t = el('div', 'ft'); const tb = el('b', sn ? 'seen' : '', r[1]); t.appendChild(tb); if (r[2]) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('i', '', '(' + r[2] + ')')); }
+      tx.appendChild(t); tx.appendChild(el('div', 'fs', [d.ty[r[3]], fmMin(r[6]), r[4], sn ? '👀 ' + sn[0] + '회 · 마지막 ' + String(sn[1]).slice(5).replace('-', '/') : ''].filter(Boolean).join(' · '))); b.appendChild(tx);
       b.appendChild(el('span', 'flv', r[0] ? 'JD' + r[0] : 'JD-'));
       b.onclick = () => flowAdd(r); L.appendChild(b);
     });
@@ -1974,6 +2006,8 @@ function flowAdd(r) {
   const title = r[1] + (r[2] ? ' (' + r[2] + ')' : ''), lv = r[0] ? 'JD' + r[0] : 'JD-';
   if (items.some(i => i.child === cur.child && i.gubun === '흘려듣기' && i.title === title)) { toast('이미 담겨 있어요'); return; }
   items.unshift({ id: uid(), isbn: '', child: cur.child, gubun: '흘려듣기', title, author: '', publisher: '', pages: '', level: lv, kind: '', status: 'done', state: 'done', min: 0, found: true });
+  const sn = flowSeenOf(r); if (sn) { items[0].seenN = sn[0]; items[0].seenLast = sn[1]; }
+  items[0].info = [flow.data.ty[r[3]], fmMin(r[6]), r[4]].filter(Boolean).join(' · ');
   persist(); render(); updCnt(); toast('담았어요. 시간을 적고 저장하세요');
 }
 
