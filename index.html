@@ -6,7 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="독서기록">
 <title>독서기록</title>
-<style>
+<style>html,body,button,input,select,label,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
 :root{--bg:#f4f6f5;--card:#fff;--tx:#1d2327;--sub:#6b7280;--line:#e2e5e9;--k0:#2f7fd1;--k1:#e07b39;--ok:#2f8f5b;--warn:#f2b705;--nav:64px;--k0bg:#dbe9f8;--k1bg:#fbe5d6}
 @media (prefers-color-scheme: dark){:root{--bg:#15181b;--card:#1f2428;--tx:#eceff1;--sub:#9aa4ad;--line:#2f363c;--k0bg:#1e3550;--k1bg:#4a2f1e}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +61,7 @@ nav button.on{color:var(--ok);font-weight:700}
 .t0{background:#BDD7EE}.t1{background:#F8CBAD}.tn{background:#EDEDED}.tw{background:#CDE8A8}.tb{background:#FFE699}
 /* 포폴 */
 .subtabs{display:flex;gap:6px;padding:0 0 6px}
-.subtabs button{flex:1;padding:10px;border:0;border-radius:10px;background:var(--line);font-weight:700;color:var(--sub)}
+.subtabs button{flex:1;padding:10px 4px;font-size:13.5px;border:0;border-radius:10px;background:var(--line);font-weight:700;color:var(--sub)}
 .subtabs button.on{background:var(--tx);color:var(--bg)}
 #camwrap{margin:0 12px 8px}
 #camBox{position:relative;border-radius:12px;overflow:hidden;background:#000;margin-bottom:6px}
@@ -288,6 +289,15 @@ table.yg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;t
 .fb .ftx{flex:1;min-width:0}.fb .ft{font-weight:700;font-size:14px;word-break:break-word}.fb .ft i{font-style:normal;color:var(--sub);font-weight:400}.fb .fs{font-size:11.5px;color:var(--sub);margin-top:1px}
 .fb .flv{flex:none;font-weight:800;font-size:12px;color:#7c3aed;background:#f1e8ff;border-radius:6px;padding:3px 6px}
 .fb .ft b.seen{background:#fff200;padding:0 2px}
+.vb{padding:0 12px 12px}.vb .vbq{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:8px}
+.vb .vbch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.vb .vbch button{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600}.vb .vbch button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.vb .vbn{font-size:12px;color:var(--sub);margin:2px 2px 8px}.vb .vbc{background:var(--card);border-radius:14px;overflow:hidden}
+.vb .vbr{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.vb .vbr:last-child{border:0}
+.vb .vbl{flex:none;min-width:40px;text-align:center;font-weight:800;font-size:12px;color:#7c3aed;background:#f1e8ff;border-radius:6px;padding:4px 6px}
+.vb .vbt{flex:1;min-width:0}.vb .vbt b{font-size:14px;word-break:break-word}.vb .vbt i{font-style:normal;color:var(--sub);font-size:13px}.vb .vbt div{font-size:11.5px;color:var(--sub);margin-top:2px}
+.vb .vbh{font-weight:800;font-size:13px;margin:12px 2px 6px;color:var(--tx)}
+.hs{flex:1 1 100%;background:var(--card);border-radius:14px;padding:10px 12px;border-left:5px solid #2f80d6}.hs.c1{border-left-color:#e8845a}.hs .hn{font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px}.hs .hg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.hs .hl{font-size:11.5px;color:var(--sub);white-space:nowrap}.hs .hc b{display:block;font-size:15px;margin-top:2px;white-space:nowrap}.hs .hp{font-size:10.5px;color:var(--sub);min-height:13px;white-space:nowrap}
+.bst{flex:none;font-size:11px;font-weight:800;background:#FFE699;color:#6b4a00;border-radius:6px;padding:3px 5px;white-space:nowrap}
 .rstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}.rstrip::-webkit-scrollbar{display:none}
 .rstrip button{flex:none;width:62px;border:0;background:none;padding:0;text-align:center;font:inherit}.rstrip .rth{width:56px;height:76px;border-radius:5px;background-color:#e1e4e8;background-repeat:no-repeat;margin:0 auto;border:1px solid #ccc}.rstrip .rtt{font-size:10px;line-height:1.2;margin-top:3px;max-height:2.4em;overflow:hidden;word-break:break-word;color:var(--tx)}
 html,body{overflow-x:hidden;max-width:100%}
@@ -335,7 +345,7 @@ html,body{overflow-x:hidden;max-width:100%}
 
 <!-- 포폴 -->
 <section id="v-port" class="hide">
-  <div class="row" style="padding-bottom:4px"><div class="subtabs" style="flex:1"><button id="stIn" class="on">책 입력</button><button id="stPlan">🍃 위클리·베스트</button></div></div>
+  <div class="row" style="padding-bottom:4px"><div class="subtabs" style="flex:1"><button id="stIn" class="on">책 입력</button><button id="stPlan">🍃 위클리·베스트</button><button id="stVid">🎬 영상 베스트</button></div></div>
 
   <div id="p-in">
     <div class="row" id="kids"></div>
@@ -356,10 +366,14 @@ html,body{overflow-x:hidden;max-width:100%}
     </div>
     <div class="sub"><span id="cnt">대기 0권</span><span><button class="linkbtn" id="pickBtn">📚 읽은책 가져오기</button> <button class="linkbtn" id="manual">＋ 바코드 없는 책</button></span></div>
     <div id="flowBox"></div>
+    <div id="hanBox"></div>
+    <div id="engBox"></div>
     <div id="recent"></div>
     <div id="list"></div>
     <div id="ingBox"></div>
   </div>
+
+  <div id="p-vid" class="hide"></div>
 
   <div id="p-plan" class="hide">
     <div id="slotPlan"></div>
@@ -405,7 +419,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v42';
+const APP_VER = 'app v53';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -561,8 +575,9 @@ function shiftDay(n) { const d = new Date(home.date + 'T12:00:00'); d.setDate(d.
 $('#dPrev').onclick = () => shiftDay(-1); $('#dNext').onclick = () => shiftDay(1);
 $('#dToday').onclick = () => { home.date = today(); $('#hDate').value = home.date; loadHome(); };
 let homeSeq = 0;
-async function loadHome(fresh) {
+async function loadHome(fresh, quiet) {
   const key = 'home_' + home.date, c = fresh ? null : cget(key), seq = ++homeSeq;
+  if (quiet) { try { const [r, g] = await Promise.all([api('today', { date: home.date }), api('ing').catch(() => ({ items: [] }))]); if (seq !== homeSeq || r.error) return; home.data = r; home.ing = (g && g.items) || []; cset(key, { data: r, ing: home.ing }); drawHome(); } catch (e) {} return; }
   if (c && c.data) { home.data = c.data; home.ing = c.ing || []; drawHome(); $('#hList').style.opacity = '.6'; }
   else { $('#hList').style.opacity = ''; $('#hList').innerHTML = '<div class="empty">불러오는 중…</div>'; }
   try {
@@ -581,12 +596,21 @@ const GITEM = { '한글책': '한글책읽기', '영어책': '영어책읽기', 
 function drawHome() {
   const d = home.data; if (!d) return;
   const sum = $('#hSum'); sum.innerHTML = '';
+  const hm = m => m ? (m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분') : '0분';
   cfg.names.forEach((n, i) => {
     if (home.kid !== '전체' && home.kid !== n) return;
-    const s2 = d.sum[n] || { n: 0, p: 0 };
-    const c = el('div', 'chip c' + i); c.innerHTML = '<div></div><b></b> 권 · <span></span> 쪽';
-    c.firstChild.textContent = n; c.querySelector('b').textContent = s2.n; c.querySelector('span').textContent = s2.p.toLocaleString();
-    sum.appendChild(c);
+    const mine = d.items.filter(r => r.child === n);
+    const g = k => { const a = mine.filter(r => r.gubun === k); return { n: a.filter(r => !r.part).length, p: a.reduce((t, r) => t + (r.part ? 0 : r.pages || 0), 0), m: a.reduce((t, r) => t + (r.min || 0), 0) }; };
+    const c = el('div', 'hs c' + i); c.appendChild(el('div', 'hn', n + ' · 오늘'));
+    const grid = el('div', 'hg');
+    [['흘려듣기', '🎬', 'm'], ['집중듣기', '🎧', 'm'], ['영어책', '📘', 'b'], ['한글책', '📗', 'b']].forEach(([k, ic, ty]) => {
+      const x = g(k), cell = el('div', 'hc');
+      cell.appendChild(el('div', 'hl', ic + ' ' + k));
+      cell.appendChild(el('b', '', ty === 'm' ? hm(x.m) : x.n + '권'));
+      cell.appendChild(el('div', 'hp', ty === 'm' ? (x.n ? x.n + '편·권' : '') : (x.p ? x.p.toLocaleString() + '쪽' : '')));
+      grid.appendChild(cell);
+    });
+    c.appendChild(grid); sum.appendChild(c);
   });
   const L = $('#hList'); L.innerHTML = '';
   const ingRows = (home.ing || []).filter(r => home.kid === '전체' || r.child === home.kid);
@@ -640,7 +664,7 @@ function drawHome() {
         } catch (e) { toast('삭제하지 못했어요'); }
         loadHome(true);
       };
-      b.appendChild(del); L.appendChild(b);
+      if (!r.pend) b.appendChild(del); L.appendChild(b);
     });
   });
 }
@@ -648,13 +672,15 @@ function drawHome() {
 /* ---------- 포폴 ---------- */
 $('#stIn').onclick = () => { sub = 'in'; portShow(); };
 $('#stPlan').onclick = () => { sub = 'plan'; portShow(); };
+$('#stVid').onclick = () => { sub = 'vid'; portShow(); };
 function portShow() {
   const slot = $(sub === 'in' ? '#slotIn' : '#slotPlan'), cw = $('#camwrap'); if (cw.parentNode !== slot) { stopCam(); slot.appendChild(cw); }
   $('#scanBtn').textContent = loopOn ? '■ 스캔 멈춤' : (sub === 'in' ? '📷 스캔 시작' : '📷 바코드로 위클리·베스트 찾기');
-  $('#stIn').classList.toggle('on', sub === 'in'); $('#stPlan').classList.toggle('on', sub === 'plan');
-  $('#p-in').classList.toggle('hide', sub !== 'in'); $('#p-plan').classList.toggle('hide', sub !== 'plan');
+  $('#stIn').classList.toggle('on', sub === 'in'); $('#stPlan').classList.toggle('on', sub === 'plan'); $('#stVid').classList.toggle('on', sub === 'vid');
+  $('#p-in').classList.toggle('hide', sub !== 'in'); $('#p-plan').classList.toggle('hide', sub !== 'plan'); $('#p-vid').classList.toggle('hide', sub !== 'vid');
   if (sub !== 'in') stopCam();
   if (sub === 'plan') loadGroups();
+  if (sub === 'vid') drawVid();
   updateBar();
 }
 function drawControls() {
@@ -677,7 +703,7 @@ function drawControls() {
     const b = el('button', 'seg g' + (n === cur.gubun ? ' on' : ''), n);
     b.onclick = () => { cur.gubun = n; LS.setItem('rec_gubun', n); drawControls(); if (sub === 'in' && n !== '흘려듣기' && !loopOn) toggleScan(); }; g.appendChild(b);
   });
-  drawRecent(); drawIngBox(); drawFlow();
+  drawRecent(); drawIngBox(); drawFlow(); drawHan(); drawEng();
 }
 function opt(sel, list, value, ph) {
   sel.innerHTML = ''; const o0 = el('option', '', ph); o0.value = ''; sel.appendChild(o0);
@@ -780,6 +806,19 @@ function titleFinder(it) {
   const run = async () => {
     const q = inp.value.trim(); if (q.length < 2) { toast('제목을 두 글자 이상 적어 주세요'); return; }
     it.title = q; persist(); res.innerHTML = ''; res.appendChild(el('div', 'ss', '찾는 중…')); go.disabled = true;
+    if (it.gubun === '한글책') {
+      const hd = await Promise.race([hanLoad(), new Promise(r => setTimeout(() => r(null), 4000))]);
+      if (hd) {
+        const toks = q.toLowerCase().split(/\s+/).map(normJs).filter(Boolean), hit = [];
+        for (let i = 0; i < hd.it.length && hit.length < 8; i++) if (toks.every(t => hd.nk[i].indexOf(t) >= 0)) hit.push(hd.it[i]);
+        if (hit.length) {
+          go.disabled = false; res.innerHTML = ''; res.appendChild(el('div', 'ss', '잠수네 목록에서 찾았어요. 누르면 채워져요.'));
+          hit.forEach(r => { const b = el('button', 'qc'), tx = el('div'); tx.appendChild(el('div', 'tt', (r[0] ? 'JK' + r[0] : 'JK-') + ' ' + r[1])); tx.appendChild(el('div', 'ss', [r[3], r[4], r[5] ? r[5] + '쪽' : ''].filter(Boolean).join(' · '))); b.appendChild(tx);
+            b.onclick = () => { it.title = r[1]; it.author = r[3] || it.author; it.publisher = r[4] || it.publisher; it.pages = r[5] || it.pages; it.level = r[0] ? 'JK' + r[0] : 'JK-'; it.found = true; persist(); updateCard(it); toast('책 정보를 채웠어요'); }; res.appendChild(b); });
+          return;
+        }
+      }
+    }
     let list = []; try { const d = await api('findTitle', { q }); list = (d && d.items) || []; } catch (e) { res.innerHTML = ''; res.appendChild(el('div', 'ss', '검색하지 못했어요. 다시 눌러 주세요.')); go.disabled = false; return; }
     go.disabled = false; res.innerHTML = '';
     if (!list.length) { res.appendChild(el('div', 'ss', '못 찾았어요. 위 카드에 제목·작가·쪽수를 직접 써 주세요. 저장하면 다음엔 이 책 바코드를 찍으면 바로 나와요.')); return; }
@@ -813,9 +852,10 @@ function card(it) {
   if (it.gubun === '흘려듣기') { if (it.info) col.appendChild(el('div', 'ss', it.info)); } else col.appendChild(ap);
   hd.appendChild(col); c.appendChild(hd);
   if (it.state === 'done' && it.isbn && !it.found && !it.author && !it.publisher) c.appendChild(titleFinder(it));
-  if (it.gubun === '흘려듣기' && it.seenN) c.appendChild(el('div', 'note', '👀 전에 ' + it.seenN + '번 봤어요 (마지막 ' + String(it.seenLast).slice(5).replace('-', '/') + ')'));
+  if ((it.gubun === '흘려듣기' || it.gubun === '한글책') && it.seenN) c.appendChild(el('div', 'note', '👀 전에 ' + it.seenN + (it.gubun === '한글책' ? '번 읽었어요' : '번 봤어요') + ' (마지막 ' + String(it.seenLast).slice(5).replace('-', '/') + ')'));
   const inf = el('div', 'info');
   const tag = (txt, cls) => inf.appendChild(el('span', 'tag ' + cls, txt));
+  if (it.gubun === '흘려듣기' && bestOfTitle(it.title)) tag('⭐ 잠수네 영상 베스트', 'tb');
   if (it.weekly) it.weekly.split(' · ').forEach(w => w.indexOf('⭐') === 0 ? tag(w, 'tb') : tag(w.replace('📌', '🍃'), 'tw'));
   (it.ing || []).forEach(x => tag('📖 ' + x.name + ' 읽는 중 (' + x.n + '번째' + (x.pos ? ' · ' + x.pos + '쪽까지' : '') + ')', 'tg-ing'));
   const rd = it.readers || [];
@@ -833,7 +873,7 @@ function card(it) {
   const mark = () => lv.classList.toggle('need', !lv.value); mark();
   lv.onchange = () => { it.level = lv.value; mark(); persist(); }; o.appendChild(lv);
   if (it.gubun === '영어책' || it.gubun === '집중듣기') { const kd = el('select'); opt(kd, cfg.kinds, it.kind, '종류'); kd.onchange = () => { it.kind = kd.value; persist(); }; o.appendChild(kd); }
-  if (it.gubun !== '흘려듣기') { const p = el('input', 'p'); p.type = 'number'; p.inputMode = 'numeric'; p.placeholder = '쪽'; p.value = it.pages || ''; p.oninput = () => { it.pages = p.value; persist(); }; o.appendChild(p); }
+  if (it.gubun !== '흘려듣기') { const p = el('input', 'p'); p.type = 'number'; p.inputMode = 'numeric'; p.placeholder = '쪽'; p.value = it.pages || ''; p.oninput = () => { it.pages = p.value; if (it.gubun === '집중듣기' && !it.toUser) { it.to = p.value; const ee = endInputs[it.id]; if (ee) ee.value = p.value; } persist(); }; o.appendChild(p); }
   c.appendChild(o);
   const sg = el('div', 'stseg');
   [['done', '✅ 다 읽음', 'd'], ['ing', '📖 읽는 중', 'i']].forEach(([k, lb, cl]) => {
@@ -852,7 +892,7 @@ function card(it) {
     pr.appendChild(el('span', 'ss', L ? '들은 쪽' : '읽은 쪽'));
     const f = el('input', 'p'); f.type = 'number'; f.inputMode = 'numeric'; f.placeholder = '시작'; f.value = it.from; f.oninput = () => { it.from = f.value; persist(); }; pr.appendChild(f);
     pr.appendChild(el('span', 'ss', '~'));
-    const e = el('input', 'p'); e.type = 'number'; e.inputMode = 'numeric'; e.placeholder = '끝'; e.value = it.to || ''; e.oninput = () => { it.to = e.value; persist(); }; pr.appendChild(e);
+    const e = el('input', 'p'); e.type = 'number'; e.inputMode = 'numeric'; e.placeholder = '끝'; e.value = it.to || ''; endInputs[it.id] = e; e.oninput = () => { it.to = e.value; it.toUser = true; persist(); }; pr.appendChild(e);
     pr.appendChild(el('span', 'ss', '쪽'));
     c.appendChild(pr);
     if (mine && mine.pos) c.appendChild(el('div', 'note', '지난번에 ' + mine.pos + '쪽까지 ' + (L ? '들었어요' : '읽었어요')));
@@ -883,6 +923,19 @@ function card(it) {
 }
 function render() { const l = $('#list'); l.innerHTML = ''; items.forEach(it => l.appendChild(card(it))); updateBar(); }
 function updateCard(it) { const old = document.querySelector('.card[data-id="' + it.id + '"]'); if (old) old.replaceWith(card(it)); }
+const endInputs = {};
+// 저장한 책을 홈 화면 기록에 바로 끼워 넣기 (서버에서 다시 불러오기 전에도 보이게)
+function homeAddLocal(payload) {
+  const by = {}; payload.forEach(p => { (by[p.date] = by[p.date] || []).push(p); });
+  Object.keys(by).forEach(dt => {
+    const key = 'home_' + dt, c = cget(key); let d = home.date === dt && home.data ? home.data : (c && c.data);
+    if (!d) return;
+    by[dt].slice().reverse().forEach(p => d.items.unshift({ part: p.status === 'ing', min: p.min || 0, row: 0, pend: true, child: p.child, gubun: p.gubun, title: p.title, level: p.level || '', pages: Number(p.pages) || 0, isbn: p.isbn || '' }));
+    d.items = d.items.filter(r => !(r.part && r.gubun !== '집중듣기' && r.gubun !== '흘려듣기'));
+    cset(key, { data: d, ing: (c && c.ing) || home.ing || [] });
+    if (home.date === dt) home.data = d;
+  });
+}
 function updateBar() {
   $('#cnt').textContent = '대기 ' + items.length + '권';
   const b = $('#saveBtn'); b.disabled = !items.length || items.some(i => i.state === 'loading');
@@ -896,6 +949,32 @@ async function lookup(it) {
     it.state = 'done';
   } catch (e) { it.state = 'miss'; }
   persist(); updateCard(it);
+  if ((it.gubun === '영어책' || it.gubun === '집중듣기') && it.title) { const d = await Promise.race([engLoad(), new Promise(r => setTimeout(() => r(null), 4000))]); if (d && engFill(it, d)) { persist(); updateCard(it); } }
+  if (it.gubun === '한글책' && it.title) { const d = await Promise.race([hanLoad(), new Promise(r => setTimeout(() => r(null), 4000))]); if (d && hanFill(it, d)) { persist(); updateCard(it); } }
+}
+/* 한글책: 스캔한 책 제목으로 잠수네 목록(han.json)에서 단계·쪽수를 찾아 채움 */
+function hanMatch(d, title, author, pub, pages) {
+  const t0 = normJs(title), t1 = normJs(String(title).split(/[:：\/]/)[0]); if (!t0) return null;
+  const na = normJs(author), np = normJs(pub); let best = null, bs = -1, cnt = 0;
+  for (let i = 0; i < d.it.length; i++) {
+    const nt = d.nt[i]; if (nt !== t0 && nt !== t1 && !(t1.length >= 4 && nt.indexOf(t1) === 0)) continue;
+    const r = d.it[i]; cnt++; let s = nt === t0 ? 3 : nt === t1 ? 2 : 1;
+    const ra = normJs(r[3]); if (na && ra && (ra === na || ra.indexOf(na) >= 0 || na.indexOf(ra) >= 0)) s += 4;
+    const rp = normJs(r[4]); if (np && rp && (rp === np || rp.indexOf(np) >= 0 || np.indexOf(rp) >= 0)) s += 2;
+    if (pages && Number(r[5]) === Number(pages)) s += 2;
+    if (s > bs) { bs = s; best = r; }
+  }
+  if (!best) return null;
+  return (bs >= 4 || cnt === 1) ? best : null;   // 작가가 맞거나, 같은 제목이 하나뿐일 때만
+}
+function hanFill(it, d) {
+  const r = hanMatch(d, it.title, it.author, it.publisher, it.pages); if (!r) return false;
+  let ch = false;
+  if (!it.level) { it.level = r[0] ? 'JK' + r[0] : 'JK-'; ch = true; }
+  if (!it.pages && r[5]) { it.pages = r[5]; ch = true; }
+  if (!it.author && r[3]) { it.author = r[3]; ch = true; }
+  if (!it.publisher && r[4]) { it.publisher = r[4]; ch = true; }
+  return ch;
 }
 function addItem(isbn) {
   const it = { id: uid(), isbn, child: cur.child, gubun: cur.gubun, title: '', author: '', publisher: '', pages: '', level: '', kind: '', status: cur.gubun === '흘려듣기' ? 'done' : cur.status, state: isbn ? 'loading' : 'done' };
@@ -1436,7 +1515,7 @@ $('#saveBtn').onclick = async () => {
   try {
     const r = await api('save', { batch: hash(JSON.stringify(payload)), items: payload });
     if (r.error) toast('저장 오류: ' + r.error);
-    else { items = []; persist(); render(); setTimeout(ingRefresh, 600); toast(r.duplicate ? '이미 저장된 내용이에요' : (r.saved ? r.saved + '권 저장' : '') + (r.saved && r.ing ? ' · ' : '') + (r.ing ? '읽는 중 ' + r.ing + '권' : '') + ' 했어요'); }
+    else { if (!r.duplicate) homeAddLocal(payload); items = []; persist(); render(); setTimeout(ingRefresh, 600); setTimeout(() => { if (home.date === $('#date').value) loadHome(true, true); }, 800); toast(r.duplicate ? '이미 저장된 내용이에요' : (r.saved ? r.saved + '권 저장' : '') + (r.saved && r.ing ? ' · ' : '') + (r.ing ? '읽는 중 ' + r.ing + '권' : '') + ' 했어요'); }
   } catch (e) { toast('저장하지 못했어요. 목록은 그대로 남아 있어요'); }
   updateBar();
 };
@@ -1975,6 +2054,7 @@ function flowThumb(i) {
 function drawFlow() {
   const box = $('#flowBox'); if (!box) return;
   if (!cfg || cur.gubun !== '흘려듣기') { box.innerHTML = ''; box.className = ''; return; }
+  bestLoad();
   if (box.firstChild && box.className === 'fb') return;
   box.className = 'fb'; box.innerHTML = '';
   const inp = el('input'); inp.type = 'search'; inp.placeholder = '🔎 영상 제목 검색 (영어·한글)'; inp.value = flow.q; inp.autocomplete = 'off'; inp.setAttribute('enterkeyhint', 'search');
@@ -1982,7 +2062,7 @@ function drawFlow() {
   const run = async () => {
     flow.q = inp.value; L.innerHTML = ''; note.textContent = '';
     const q = inp.value.trim(); if (!q) return;
-    note.textContent = '불러오는 중…'; const d = await flowLoad(); await Promise.race([flowSeenLoad(), new Promise(r => setTimeout(r, 2500))]);
+    note.textContent = '불러오는 중…'; const d = await flowLoad(); await Promise.race([bestLoad(), new Promise(r => setTimeout(r, 2500))]); await Promise.race([flowSeenLoad(), new Promise(r => setTimeout(r, 2500))]);
     if (!d) { note.textContent = '검색 목록을 불러오지 못했어요. (flow.json 파일이 GitHub에 올라가 있는지 확인해 주세요)'; return; }
     if (inp.value.trim() !== q) return;
     const toks = q.toLowerCase().split(/\s+/).map(normJs).filter(Boolean), nq = normJs(q); if (!toks.length) { note.textContent = ''; return; }
@@ -1994,6 +2074,7 @@ function drawFlow() {
       const r = d.it[i], b = el('button', 'fr'); b.appendChild(flowThumb(i));
       const sn = flowSeenOf(r), tx = el('div', 'ftx'), t = el('div', 'ft'); const tb = el('b', sn ? 'seen' : '', r[1]); t.appendChild(tb); if (r[2]) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('i', '', '(' + r[2] + ')')); }
       tx.appendChild(t); tx.appendChild(el('div', 'fs', [d.ty[r[3]], fmMin(r[6]), r[4], sn ? '👀 ' + sn[0] + '회 · 마지막 ' + String(sn[1]).slice(5).replace('-', '/') : ''].filter(Boolean).join(' · '))); b.appendChild(tx);
+      if (bestOf(r[1], r[2])) b.appendChild(el('span', 'bst', '⭐'));
       b.appendChild(el('span', 'flv', r[0] ? 'JD' + r[0] : 'JD-'));
       b.onclick = () => flowAdd(r); L.appendChild(b);
     });
@@ -2009,6 +2090,169 @@ function flowAdd(r) {
   const sn = flowSeenOf(r); if (sn) { items[0].seenN = sn[0]; items[0].seenLast = sn[1]; }
   items[0].info = [flow.data.ty[r[3]], fmMin(r[6]), r[4]].filter(Boolean).join(' · ');
   persist(); render(); updCnt(); toast('담았어요. 시간을 적고 저장하세요');
+}
+
+/* ---------- 영상 베스트 (잠수네 영어영상 베스트: best.json) ---------- */
+const best = { data: null, loading: null, set: null, cat: '전체', lv: 0, q: '' };
+function bestLoad() {
+  if (best.data) return Promise.resolve(best.data);
+  if (!best.loading) best.loading = fetch('best.json?v=' + encodeURIComponent(APP_VER)).then(r => { if (!r.ok) throw new Error('x'); return r.json(); }).then(j => {
+    const S = new Set(), add = t => { const k = normJs(t); if (k.length >= 2) S.add(k); };
+    j.it.forEach(r => { add(r[3]); add(String(r[3]).replace(/\s*시리즈\s*$/, '')); if (r[4] && normJs(r[4]).length >= 3) add(r[4]); });
+    j.nk = j.it.map(r => normJs(r[3] + ' ' + r[4] + ' ' + r[2] + ' ' + r[0]));
+    best.set = S; best.data = j; try { if (items.some(i => i.gubun === '흘려듣기')) render(); } catch (e) {} return j;
+  }).catch(e => { best.loading = null; return null; });
+  return best.loading;
+}
+function bestOf(eng, kor) {
+  const S = best.set; if (!S) return false;
+  const e = String(eng || '').replace(/\s*책나무 제외\s*$/, '');
+  return S.has(normJs(e)) || S.has(normJs(e.replace(/\s*시리즈.*$/, ''))) || !!(kor && normJs(kor).length >= 3 && S.has(normJs(String(kor).replace(/\s*시리즈.*$/, ''))));
+}
+function bestOfTitle(t) {
+  const m = /^(.*?)\s+\((.*)\)\s*$/.exec(String(t || ''));
+  return m ? bestOf(m[1], m[2]) : bestOf(t, '');
+}
+function drawVid() {
+  const box = $('#p-vid'); if (!box) return;
+  if (box.firstChild) { vidList(); return; }
+  box.innerHTML = ''; const w = el('div', 'vb'); box.appendChild(w);
+  const q = el('input', 'vbq'); q.type = 'search'; q.placeholder = '🔎 영상 제목 검색 (영어·한글)'; q.autocomplete = 'off'; q.setAttribute('enterkeyhint', 'search'); q.value = best.q; w.appendChild(q);
+  const c1 = el('div', 'vbch'), c2 = el('div', 'vbch'), note = el('div', 'vbn', '불러오는 중…'), L = el('div'); w.appendChild(c1); w.appendChild(c2); w.appendChild(note); w.appendChild(L);
+  best.q1 = c1; best.q2 = c2; best.note = note; best.L = L;
+  let tm = null; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { best.q = q.value; vidList(); }, 200); };
+  bestLoad().then(d => { if (!d) { note.textContent = '영상 베스트 목록을 불러오지 못했어요. (best.json 파일이 GitHub에 올라가 있는지 확인해 주세요)'; return; } vidList(); });
+}
+function vidList() {
+  const d = best.data; if (!d) return;
+  const chip = (box, arr, cur, set) => { box.innerHTML = ''; arr.forEach(([v, lb]) => { const b = el('button', cur === v ? 'on' : '', lb); b.onclick = () => { set(v); vidList(); }; box.appendChild(b); }); };
+  const cats = ['전체', '그림책', '시리즈애니', '애니메이션', '드라마', '영화'];
+  chip(best.q1, cats.map(c => [c, c]), best.cat, v => { best.cat = v; });
+  const lvs = Array.from(new Set(d.it.map(r => r[1]))).sort((a, b) => a - b);
+  chip(best.q2, [[0, '전체 단계']].concat(lvs.map(v => [v, 'JD' + v])), best.lv, v => { best.lv = v; });
+  const toks = String(best.q || '').toLowerCase().split(/\s+/).map(normJs).filter(Boolean);
+  const rows = []; d.it.forEach((r, i) => { if ((best.cat === '전체' || r[0] === best.cat) && (!best.lv || r[1] === best.lv) && toks.every(t => d.nk[i].indexOf(t) >= 0)) rows.push(r); });
+  const L = best.L; L.innerHTML = '';
+  best.note.textContent = rows.length ? '⭐ 잠수네 영어영상 베스트 ' + rows.length + '개' : '찾는 영상이 베스트 목록에 없어요.';
+  let card = null, lastLv = null;
+  rows.forEach(r => {
+    if (!best.lv && r[1] !== lastLv) { lastLv = r[1]; L.appendChild(el('div', 'vbh', 'JD' + r[1] + ' 단계')); card = el('div', 'vbc'); L.appendChild(card); }
+    else if (best.lv && !card) { card = el('div', 'vbc'); L.appendChild(card); }
+    const x = el('div', 'vbr'); x.appendChild(el('span', 'vbl', 'JD' + r[1]));
+    const t = el('div', 'vbt'), h = el('div'); h.style.cssText = 'font-size:14px;color:var(--tx);margin:0'; h.appendChild(el('b', '', r[3])); if (r[4]) { h.appendChild(document.createTextNode(' ')); h.appendChild(el('i', '', '(' + r[4] + ')')); }
+    t.appendChild(h); t.appendChild(el('div', '', [r[0], r[2], r[5] ? r[5] + '편' : ''].filter(Boolean).join(' · '))); x.appendChild(t); card.appendChild(x);
+  });
+}
+
+/* ---------- 영어책·집중듣기: 바코드 없이 제목으로 검색해서 담기 ---------- */
+const eng = { data: null, loading: null };
+function engLoad() {
+  if (eng.data) return Promise.resolve(eng.data);
+  if (!eng.loading) eng.loading = fetch('eng.json?v=' + encodeURIComponent(APP_VER)).then(r => { if (!r.ok) throw new Error('x'); return r.json(); }).then(j => {
+    j.nk = j.it.map(r => normJs(r[1] + ' ' + (r[2] || '') + ' ' + (r[3] || '') + ' ' + (r[4] || ''))); j.nt = j.it.map(r => normJs(r[1])); eng.data = j; return j;
+  }).catch(e => { eng.loading = null; return null; });
+  return eng.loading;
+}
+function engFill(it, d) {
+  const r = hanMatch(d, it.title, it.author, it.publisher, it.pages); if (!r) return false;
+  let ch = false;
+  if (!it.level && r[0]) { it.level = r[0]; ch = true; }
+  if (!it.pages && r[5]) { it.pages = r[5]; ch = true; }
+  if (!it.author && r[3]) { it.author = r[3]; ch = true; }
+  if (!it.publisher && r[4]) { it.publisher = r[4]; ch = true; }
+  return ch;
+}
+function drawEng() {
+  const box = $('#engBox'); if (!box) return;
+  if (!cfg || (cur.gubun !== '영어책' && cur.gubun !== '집중듣기')) { box.innerHTML = ''; box.className = ''; return; }
+  if (box.firstChild && box.className === 'tfind') return;
+  box.className = 'tfind'; box.innerHTML = '';
+  const row = el('div', 'tfr'), inp = el('input'); inp.type = 'search'; inp.placeholder = '🔎 바코드 없는 책: 영어 제목으로 검색'; inp.autocomplete = 'off'; inp.setAttribute('enterkeyhint', 'search');
+  const go = el('button', '', '찾기'); row.appendChild(inp); row.appendChild(go); box.appendChild(row);
+  const res = el('div', 'tfl'); box.appendChild(res);
+  const web = async q => {
+    res.innerHTML = ''; res.appendChild(el('div', 'ss', '인터넷에서 찾는 중…')); go.disabled = true;
+    let list = []; try { const d = await api('findTitle', { q }); list = (d && d.items) || []; } catch (e) { res.innerHTML = ''; res.appendChild(el('div', 'ss', '검색하지 못했어요. 다시 눌러 주세요.')); go.disabled = false; return; }
+    go.disabled = false; res.innerHTML = '';
+    res.appendChild(el('div', 'ss', list.length ? '맞는 책을 누르면 담겨요' : '못 찾았어요. 아래 버튼으로 제목을 직접 적어 담을 수 있어요.'));
+    list.forEach(c => {
+      const b = el('button', 'qc'), tx = el('div'); tx.appendChild(el('div', 'tt', (c.level ? '[' + c.level + '] ' : '') + c.title)); tx.appendChild(el('div', 'ss', [c.author, c.publisher, c.pages ? c.pages + '쪽' : '', c.src].filter(Boolean).join(' · ')));
+      if (c.isbn) b.appendChild(cover(c.isbn)); b.appendChild(tx);
+      b.onclick = () => { useCand(c, q); res.innerHTML = ''; inp.value = ''; }; res.appendChild(b);
+    });
+    const own = el('button', 'qc own', '✏️ “' + q + '” 제목 그대로 담기'); own.onclick = () => { addManual({ title: q }); res.innerHTML = ''; inp.value = ''; }; res.appendChild(own);
+  };
+  const run = async () => {
+    const q = inp.value.trim(); if (q.length < 2) { toast('제목을 두 글자 이상 적어 주세요'); return; }
+    res.innerHTML = ''; res.appendChild(el('div', 'ss', '찾는 중…'));
+    const d = await Promise.race([engLoad(), new Promise(r => setTimeout(() => r(null), 4000))]);
+    const toks = q.toLowerCase().split(/\s+/).map(normJs).filter(Boolean), nq = normJs(q), hit = [];
+    if (d && toks.length) for (let i = 0; i < d.it.length; i++) if (toks.every(t => d.nk[i].indexOf(t) >= 0)) { const tt = d.nt[i]; hit.push([tt === nq ? 0 : tt.indexOf(toks[0]) === 0 ? 1 : 2, i]); }
+    if (!hit.length) { web(q); return; }
+    hit.sort((a, b) => a[0] - b[0] || a[1] - b[1]); res.innerHTML = '';
+    res.appendChild(el('div', 'ss', '잠수네 목록에서 ' + hit.length + '권 찾았어요' + (hit.length > 40 ? ' (위 40권만)' : '') + ' · 누르면 담겨요'));
+    hit.slice(0, 40).forEach(([, i]) => {
+      const r = d.it[i], b = el('button', 'qc'), tx = el('div'); tx.appendChild(el('div', 'tt', '[' + r[0] + '] ' + r[1]));
+      tx.appendChild(el('div', 'ss', [r[2], r[3], r[4], r[5] ? r[5] + '쪽' : ''].filter(Boolean).join(' · '))); b.appendChild(tx);
+      b.onclick = () => { addManual({ title: r[1], author: r[3], publisher: r[4], pages: r[5], level: r[0] }); items[0].found = true; persist(); updateCard(items[0]); res.innerHTML = ''; inp.value = ''; toast('담았어요'); }; res.appendChild(b);
+    });
+    const more = el('button', 'qc own', '🌐 여기 없으면 인터넷에서 찾기'); more.onclick = () => web(q); res.appendChild(more);
+  };
+  go.onclick = run; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+}
+
+/* ---------- 한글책 검색 (잠수네 한글책 목록 han.json) ---------- */
+const han = { data: null, loading: null, q: '' };
+function hanLoad() {
+  if (han.data) return Promise.resolve(han.data);
+  if (!han.loading) han.loading = fetch('han.json?v=' + encodeURIComponent(APP_VER)).then(r => { if (!r.ok) throw new Error('x'); return r.json(); }).then(j => {
+    j.nk = j.it.map(r => normJs(r[1] + ' ' + (r[2] || '') + ' ' + (r[3] || '') + ' ' + (r[4] || ''))); j.nt = j.it.map(r => normJs(r[1])); han.data = j; return j;
+  }).catch(e => { han.loading = null; return null; });
+  return han.loading;
+}
+const hseen = {};
+async function hanSeenLoad() {
+  const kid = cur.child; if (!kid) return;
+  if (!hseen[kid]) { const c = cget('hs_' + kid); if (c) hseen[kid] = c; }
+  if (hseen[kid] && hseen[kid].t && Date.now() - hseen[kid].t < 60000) return;
+  try { const r = await api('flowSeen', { child: kid, gubun: '한글책' }); const m = {}; ((r && r.items) || []).forEach(x => { m[normJs(x[0])] = [x[1], x[2]]; }); hseen[kid] = { t: Date.now(), m }; cset('hs_' + kid, hseen[kid]); } catch (e) {}
+}
+function hanSeenOf(r) { const m = (hseen[cur.child] || {}).m; return m ? (m[normJs(r[1])] || null) : null; }
+function drawHan() {
+  const box = $('#hanBox'); if (!box) return;
+  if (!cfg || cur.gubun !== '한글책') { box.innerHTML = ''; box.className = ''; return; }
+  if (box.firstChild && box.className === 'fb') return;
+  box.className = 'fb'; box.innerHTML = '';
+  const inp = el('input'); inp.type = 'search'; inp.placeholder = '🔎 책 제목·작가·출판사·시리즈 검색'; inp.value = han.q; inp.autocomplete = 'off'; inp.setAttribute('enterkeyhint', 'search');
+  const note = el('div', 'fn', ''), L = el('div'); box.appendChild(inp); box.appendChild(note); box.appendChild(L);
+  const run = async () => {
+    han.q = inp.value; L.innerHTML = ''; note.textContent = '';
+    const q = inp.value.trim(); if (!q) return;
+    note.textContent = '불러오는 중…'; const d = await hanLoad(); await Promise.race([hanSeenLoad(), new Promise(r => setTimeout(r, 2500))]);
+    if (!d) { note.textContent = '한글책 목록을 불러오지 못했어요. (han.json 파일이 GitHub에 올라가 있는지 확인해 주세요)'; return; }
+    if (inp.value.trim() !== q) return;
+    const toks = q.toLowerCase().split(/\s+/).map(normJs).filter(Boolean), nq = normJs(q); if (!toks.length) { note.textContent = ''; return; }
+    const hit = [];
+    for (let i = 0; i < d.it.length; i++) { const k = d.nk[i]; if (toks.every(t => k.indexOf(t) >= 0)) { const tt = d.nt[i]; hit.push([tt === nq ? 0 : tt.indexOf(toks[0]) === 0 ? 1 : tt.indexOf(toks[0]) > 0 ? 2 : 3, i]); } }
+    hit.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    note.textContent = hit.length ? '검색 결과 ' + hit.length + '권' + (hit.length > 40 ? ' (위 40권만 보여요. 더 적으면 줄어들어요)' : '') + ' · 누르면 담겨요' : '찾지 못했어요. 제목 일부만 적어 보세요. 없으면 바코드를 찍거나 「＋ 바코드 없는 책」으로 직접 적어도 돼요.';
+    hit.slice(0, 40).forEach(([, i]) => {
+      const r = d.it[i], b = el('button', 'fr'), sn = hanSeenOf(r), tx = el('div', 'ftx'), t = el('div', 'ft');
+      t.appendChild(el('b', sn ? 'seen' : '', r[1])); if (r[2]) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('i', '', '(' + r[2] + ')')); }
+      tx.appendChild(t); tx.appendChild(el('div', 'fs', [r[3], r[4], r[5] ? r[5] + '쪽' : '', sn ? '👀 ' + sn[0] + '회 · 마지막 ' + String(sn[1]).slice(5).replace('-', '/') : ''].filter(Boolean).join(' · '))); b.appendChild(tx);
+      b.appendChild(el('span', 'flv', r[0] ? 'JK' + r[0] : 'JK-'));
+      b.onclick = () => hanAdd(r); L.appendChild(b);
+    });
+  };
+  let tmr = null; inp.oninput = () => { clearTimeout(tmr); tmr = setTimeout(run, 250); };
+  if (han.q) run();
+  hanLoad();
+}
+function hanAdd(r) {
+  const lv = r[0] ? 'JK' + r[0] : 'JK-';
+  items.unshift({ id: uid(), isbn: '', child: cur.child, gubun: '한글책', title: r[1], author: r[3] || '', publisher: r[4] || '', pages: r[5] || '', level: lv, kind: '', status: 'done', state: 'done', min: 0, found: true });
+  const sn = hanSeenOf(r); if (sn) { items[0].seenN = sn[0]; items[0].seenLast = sn[1]; }
+  persist(); render(); updCnt(); toast('담았어요. 쪽수를 확인하고 저장하세요');
 }
 
 /* ---------- 읽는 중·듣는 중 목록 (포폴 입력 화면) ---------- */
@@ -2060,6 +2304,8 @@ function expNotice() {
 init();
 setTimeout(ingRefresh, 1200);
 (function () { try { if (/[?&]ys=/.test(location.search)) setTimeout(() => showAns(location.href), 300); } catch (e) {} })();
+setInterval(() => { try { if (tab === 'home' && !document.hidden && cfg && home.data) loadHome(true, true); } catch (e) {} }, 30000);
+document.addEventListener('visibilitychange', () => { try { if (!document.hidden && tab === 'home' && cfg && home.data) loadHome(true, true); } catch (e) {} });
 </script>
 </body>
 </html>
