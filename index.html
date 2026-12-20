@@ -297,6 +297,7 @@ table.yg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;t
 .vb .vbt{flex:1;min-width:0}.vb .vbt b{font-size:14px;word-break:break-word}.vb .vbt i{font-style:normal;color:var(--sub);font-size:13px}.vb .vbt div{font-size:11.5px;color:var(--sub);margin-top:2px}
 .vb .vbh{font-weight:800;font-size:13px;margin:12px 2px 6px;color:var(--tx)}
 .hs{flex:1 1 100%;background:var(--card);border-radius:14px;padding:10px 12px;border-left:5px solid #2f80d6}.hs.c1{border-left-color:#e8845a}.hs .hn{font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px}.hs .hg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.hs .hl{font-size:11.5px;color:var(--sub);white-space:nowrap}.hs .hc b{display:block;font-size:15px;margin-top:2px;white-space:nowrap}.hs .hp{font-size:10.5px;color:var(--sub);min-height:13px;white-space:nowrap}
+.vb .fth{flex:none;width:33px;height:45px;border-radius:3px;background-color:#e1e4e8;background-repeat:no-repeat}
 .bst{flex:none;font-size:11px;font-weight:800;background:#FFE699;color:#6b4a00;border-radius:6px;padding:3px 5px;white-space:nowrap}
 .rstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}.rstrip::-webkit-scrollbar{display:none}
 .rstrip button{flex:none;width:62px;border:0;background:none;padding:0;text-align:center;font:inherit}.rstrip .rth{width:56px;height:76px;border-radius:5px;background-color:#e1e4e8;background-repeat:no-repeat;margin:0 auto;border:1px solid #ccc}.rstrip .rtt{font-size:10px;line-height:1.2;margin-top:3px;max-height:2.4em;overflow:hidden;word-break:break-word;color:var(--tx)}
@@ -368,6 +369,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <div id="flowBox"></div>
     <div id="hanBox"></div>
     <div id="engBox"></div>
+    <button id="timeBtn" class="linkbtn" style="display:block;width:calc(100% - 24px);margin:8px 12px 4px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:15px">⏱ 오늘 시간 입력 (영어책·한글책·국어·수학)</button>
     <div id="recent"></div>
     <div id="list"></div>
     <div id="ingBox"></div>
@@ -419,7 +421,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v53';
+const APP_VER = 'app v55';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -684,6 +686,7 @@ function portShow() {
   updateBar();
 }
 function drawControls() {
+  { const hideScan = cur.gubun === '흘려듣기'; const sl = $('#slotIn'); if (sl) { if (hideScan && !sl.classList.contains('hide')) { try { stopCam(); } catch (e) {} } sl.classList.toggle('hide', hideScan); } }
   const k = $('#kids'); k.innerHTML = '';
   cfg.names.forEach((n, i) => {
     const b = el('button', 'seg c' + i + (n === cur.child ? ' on' : ''), n);
@@ -982,6 +985,7 @@ function addItem(isbn) {
   if (isbn) lookup(it);
 }
 $('#manual').onclick = () => addItem('');
+$('#timeBtn').onclick = async () => { const b = $('#timeBtn'); if (!tm.data) { b.disabled = true; await loadTime(); b.disabled = false; } if (!tm.data) { toast('시간 기록을 불러오지 못했어요'); return; } openEd($('#date').value || today(), cur.child); };
 function updCnt() { const c = $('#camCnt'); if (c) c.textContent = items.length ? '📚 ' + items.length + '권 담김' : ''; }
 function onScan(code) {
   const now = Date.now();
@@ -1890,7 +1894,7 @@ function drawTime(B) {
   const D = tm.data;
   if (!D) { B.appendChild(el('div', 'empty', '불러오는 중…')); return; }
   const kid = st.kid, mon = tm.week || mondayOf(D.today || today());
-  if (!Object.keys(D.data[kid] || {}).length) B.appendChild(el('div', 'note', '아직 입력한 시간이 없어요. 아래 ✏ 버튼으로 오늘 시간을 입력하면 주간 일평균이 계산돼요. (시트 일일입력 탭에 직접 적어도 반영돼요)'));
+  if (!Object.keys(D.data[kid] || {}).length) B.appendChild(el('div', 'note', '아직 입력한 시간이 없어요. 포폴 화면의 ⏱ 시간 입력에서 적으면 여기에 모여요.'));
   const W = weekCalc(kid, mon), thisMon = mondayOf(D.today || today());
   timeCal(B, kid, mon);
   const nav = el('div', 'wk');
@@ -1911,9 +1915,6 @@ function drawTime(B) {
   W.rows.forEach(r => { if (r.it.group || r.sum) h += rowHtml(r.it.name, r.v, r.sum, r.avg); });
   h += rowHtml('영어 합계', W.en.v, W.en.sum, W.en.avg, 'g') + rowHtml('영어 외 합계', W.ot.v, W.ot.sum, W.ot.avg, 'g') + rowHtml('전체 합계', W.tot.v, W.tot.sum, W.tot.avg, 'g');
   t.innerHTML = h; tw.appendChild(t); B.appendChild(tw);
-  t.querySelectorAll('th.dh').forEach(th => { th.onclick = () => openEd(th.dataset.d); });
-  const inb = el('button', 'pri', '✏ 오늘 시간 입력'); inb.style.cssText = 'margin:0 12px 10px;width:calc(100% - 24px);padding:14px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-weight:700;font-size:16px';
-  inb.onclick = () => openEd(D.today || today()); B.appendChild(inb);
   // 최근 8주
   const wl = el('div', 'wl'); wl.appendChild(el('div', 'sec', '주별 일평균'));
   wl.firstChild.style.margin = '6px 0';
@@ -1963,10 +1964,10 @@ function drawTimeMonth(B, kid) {
   B.appendChild(blk);
 }
 // ---- 입력창 ----
-function openEd(date) {
-  const D = tm.data; if (!D) return;
-  const kd = (D.data[st.kid] || {})[date];
-  tm.ed = { date: date, kid: st.kid, vals: D.items.map(it => (kd && kd[it.i] != null) ? kd[it.i] : '') };
+function openEd(date, kid) {
+  const D = tm.data; if (!D) return; kid = kid || st.kid;
+  const kd = (D.data[kid] || {})[date];
+  tm.ed = { date: date, kid: kid, vals: D.items.map(it => (kd && kd[it.i] != null) ? kd[it.i] : '') };
   drawEd();
 }
 function drawEd() {
@@ -1976,7 +1977,7 @@ function drawEd() {
   const sh = el('div', 'sheet'); host.appendChild(sh);
   const h3 = el('h3'); h3.textContent = '⏱ ' + E.kid + ' 시간 입력'; sh.appendChild(h3);
   const dr = el('div', 'dt'); dr.style.padding = '0 0 8px'; dr.innerHTML = '날짜 <input type="date">'; const di = dr.querySelector('input'); di.value = E.date;
-  di.onchange = () => { const v = di.value; if (v) { openEd(v); } }; sh.appendChild(dr);
+  di.onchange = () => { const v = di.value; if (v) { openEd(v, E.kid); } }; sh.appendChild(dr);
   const tot = el('div', 'tot');
   const upd = () => {
     const sum = g => D.items.reduce((a, it, k) => a + (it.group === g ? (Number(E.vals[k]) || 0) : 0), 0);
@@ -1986,6 +1987,7 @@ function drawEd() {
   D.items.forEach((it, k) => {
     const r = el('div', 'er'); const nm = el('div', 'n'); nm.innerHTML = '<span></span><i></i>'; nm.firstChild.textContent = it.name; nm.lastChild.textContent = it.group === '영어' ? '영어' : it.group === '영어외' ? '영어 외' : '';
     r.appendChild(nm);
+    if (/^(집중듣기|흘려듣기)$/.test(it.name)) { const lk = el('div', 'in'); lk.appendChild(el('b', '', E.vals[k] === '' || E.vals[k] == null ? '0분' : fmtMin(E.vals[k]))); const nt = el('span', 'ss', ' 책을 저장할 때 적은 시간이 자동으로 더해져요'); lk.appendChild(nt); r.appendChild(lk); sh.appendChild(r); return; }
     const row = el('div', 'in');
     const hi = el('input'), mi = el('input');
     [hi, mi].forEach(x => { x.type = 'number'; x.inputMode = 'numeric'; x.min = 0; });
@@ -2005,10 +2007,10 @@ function drawEd() {
   sv.onclick = async () => {
     sv.disabled = true; sv.textContent = '저장 중…';
     try {
-      const r = await api('timeSave', { date: E.date, child: E.kid, vals: E.vals });
+      const r = await api('timeSave', { date: E.date, child: E.kid, vals: E.vals, keep: D.items.filter(x => /^(집중듣기|흘려듣기)$/.test(x.name)).map(x => x.i) });
       if (r.error) { toast(r.error === 'empty' ? '입력한 시간이 없어요' : '저장하지 못했어요'); sv.disabled = false; sv.textContent = '저장'; return; }
       const kd = D.data[E.kid] = D.data[E.kid] || {}; kd[E.date] = D.items.reduce((a, it, k) => { a[it.i] = r.vals[it.i]; return a; }, new Array(8).fill(null));
-      cset('time', D); toast('저장했어요'); tm.ed = null; drawEd(); drawStats();
+      cset('time', D); toast('저장했어요'); tm.ed = null; drawEd(); if (tab === 'stats') drawStats();
     } catch (e) { toast('저장하지 못했어요'); sv.disabled = false; sv.textContent = '저장'; }
   };
   bt.appendChild(cx); bt.appendChild(sv); sh.appendChild(bt);
@@ -2121,6 +2123,7 @@ function drawVid() {
   const c1 = el('div', 'vbch'), c2 = el('div', 'vbch'), note = el('div', 'vbn', '불러오는 중…'), L = el('div'); w.appendChild(c1); w.appendChild(c2); w.appendChild(note); w.appendChild(L);
   best.q1 = c1; best.q2 = c2; best.note = note; best.L = L;
   let tm = null; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { best.q = q.value; vidList(); }, 200); };
+  flowLoad().then(() => { if (sub === 'vid') vidList(); });
   bestLoad().then(d => { if (!d) { note.textContent = '영상 베스트 목록을 불러오지 못했어요. (best.json 파일이 GitHub에 올라가 있는지 확인해 주세요)'; return; } vidList(); });
 }
 function vidList() {
@@ -2138,7 +2141,7 @@ function vidList() {
   rows.forEach(r => {
     if (!best.lv && r[1] !== lastLv) { lastLv = r[1]; L.appendChild(el('div', 'vbh', 'JD' + r[1] + ' 단계')); card = el('div', 'vbc'); L.appendChild(card); }
     else if (best.lv && !card) { card = el('div', 'vbc'); L.appendChild(card); }
-    const x = el('div', 'vbr'); x.appendChild(el('span', 'vbl', 'JD' + r[1]));
+    const x = el('div', 'vbr'); x.appendChild(flow.data && r[6] >= 0 ? flowThumb(r[6]) : el('div', 'fth')); x.appendChild(el('span', 'vbl', 'JD' + r[1]));
     const t = el('div', 'vbt'), h = el('div'); h.style.cssText = 'font-size:14px;color:var(--tx);margin:0'; h.appendChild(el('b', '', r[3])); if (r[4]) { h.appendChild(document.createTextNode(' ')); h.appendChild(el('i', '', '(' + r[4] + ')')); }
     t.appendChild(h); t.appendChild(el('div', '', [r[0], r[2], r[5] ? r[5] + '편' : ''].filter(Boolean).join(' · '))); x.appendChild(t); card.appendChild(x);
   });
