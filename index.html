@@ -355,6 +355,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <div class="row" id="gubuns"></div>
     <div class="row" id="stat"></div>
     <div class="dt">날짜 <input type="date" id="date"></div>
+    <div id="list"></div>
     <div id="slotIn">
     <div id="camwrap">
       <div id="camBox" class="hide"><video id="cam" playsinline muted autoplay></video><div class="guide"></div><div class="scanbox"><i></i><i></i><i></i><i></i></div><div class="camtop"><button id="camTorch" class="hide">🔦</button><b id="camCnt"></b><button id="camClose">취소</button></div><div class="camhint">바코드(또는 QR)를 네모 안에 맞춰 주세요 (책에서 15~20cm) · 화면을 톡 누르면 초점을 다시 잡아요</div></div>
@@ -372,7 +373,6 @@ html,body{overflow-x:hidden;max-width:100%}
     <div id="hanBox"></div>
     <div id="engBox"></div>
     <div id="recent"></div>
-    <div id="list"></div>
     <div id="ingBox"></div>
   </div>
 
@@ -423,7 +423,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v62';
+const APP_VER = 'app v65';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -581,16 +581,32 @@ function shiftDay(n) { const d = new Date(home.date + 'T12:00:00'); d.setDate(d.
 $('#dPrev').onclick = () => shiftDay(-1); $('#dNext').onclick = () => shiftDay(1);
 $('#dToday').onclick = () => { home.date = today(); $('#hDate').value = home.date; loadHome(); };
 let homeSeq = 0;
+function delQ(v) { if (v) { LS.setItem('rec_delq', JSON.stringify(v)); return v; } try { return JSON.parse(LS.getItem('rec_delq') || '[]'); } catch (e) { return []; } }
+let delBusy = false;
+async function flushDels() {
+  if (delBusy) return; delBusy = true;
+  try {
+    for (;;) {
+      const q = delQ(); if (!q.length) break;
+      let x; try { x = await api('remove', q[0]); } catch (e) { toast('인터넷이 불안해요. 삭제 대기 ' + q.length + '건은 폰에 남아 있어요'); setTimeout(flushDels, 20000); break; }
+      const q2 = delQ(); q2.shift(); delQ(q2);
+      if (x && x.error && x.error !== 'gone') toast(x.error === 'changed' ? '시트가 바뀌어서 한 건은 지우지 못했어요. 목록을 새로고침합니다' : '삭제하지 못했어요');
+      if (!q2.length) { if (!(x && x.error)) toast('✅ 시트에서 삭제 완료'); loadHome(true, true); }
+    }
+  } finally { delBusy = false; }
+}
+setTimeout(flushDels, 2000);
+function homeDropDel(r) { const q = delQ(); if (q.length && r && r.items) r.items = r.items.filter(x => !q.some(d => d.title === x.title && d.child === x.child && d.date === r.date)); }
 async function loadHome(fresh, quiet) {
   const key = 'home_' + home.date, c = fresh ? null : cget(key), seq = ++homeSeq;
-  if (quiet) { try { const [r, g] = await Promise.all([api('today', { date: home.date }), api('ing').catch(() => ({ items: [] }))]); if (seq !== homeSeq || r.error) return; home.data = r; home.ing = (g && g.items) || []; cset(key, { data: r, ing: home.ing }); drawHome(); } catch (e) {} return; }
+  if (quiet) { try { const [r, g] = await Promise.all([api('today', { date: home.date }), api('ing').catch(() => ({ items: [] }))]); if (seq !== homeSeq || r.error) return; homeDropDel(r); home.data = r; home.ing = (g && g.items) || []; cset(key, { data: r, ing: home.ing }); drawHome(); } catch (e) {} return; }
   if (c && c.data) { home.data = c.data; home.ing = c.ing || []; drawHome(); $('#hList').style.opacity = '.6'; }
   else { $('#hList').style.opacity = ''; $('#hList').innerHTML = '<div class="empty">불러오는 중…</div>'; }
   try {
     const [r, g] = await Promise.all([api('today', { date: home.date }), api('ing').catch(() => ({ items: [] }))]);
     if (seq !== homeSeq) return;
     if (r.error) throw new Error(r.error);
-    home.data = r; home.ing = (g && g.items) || [];
+    homeDropDel(r); home.data = r; home.ing = (g && g.items) || [];
     cset(key, { data: r, ing: home.ing }); $('#hList').style.opacity = ''; drawHome();
   } catch (e) { if (seq === homeSeq) { $('#hList').style.opacity = ''; if (!(c && c.data)) $('#hList').innerHTML = '<div class="empty">불러오지 못했어요.<br>인터넷과 연결 설정을 확인해 주세요.</div>'; } }
 }
@@ -662,13 +678,10 @@ function drawHome() {
       const del = el('button', 'del', '삭제');
       del.onclick = async () => {
         if (!del.classList.contains('ask')) { del.classList.add('ask'); del.textContent = '정말?'; setTimeout(() => { del.classList.remove('ask'); del.textContent = '삭제'; }, 3000); return; }
-        del.disabled = true; del.textContent = '…';
-        try {
-          const x = await api('remove', { row: r.row, title: r.title });
-          if (x.error) { toast(x.error === 'changed' ? '시트가 바뀌었어요. 새로고침합니다' : '삭제하지 못했어요'); }
-          else toast('삭제했어요');
-        } catch (e) { toast('삭제하지 못했어요'); }
-        loadHome(true);
+        // 누르면 목록에서 바로 사라지고, 시트에서는 뒤에서 지워요
+        const d0 = home.data; if (d0) { d0.items = d0.items.filter(x => x !== r); cset('home_' + home.date, { data: d0, ing: home.ing || [] }); }
+        const dq = delQ(); dq.push({ row: r.row, title: r.title, date: home.date, child: r.child }); delQ(dq);
+        drawHome(); toast('삭제했어요 · 시트에서는 뒤에서 지우는 중…'); flushDels();
       };
       if (!r.pend) b.appendChild(del); L.appendChild(b);
     });
@@ -928,7 +941,12 @@ function card(it) {
   }
   return c;
 }
-function render() { const l = $('#list'); l.innerHTML = ''; items.forEach(it => l.appendChild(card(it))); updateBar(); }
+let lastN = items.length;
+function render() {
+  const l = $('#list'); l.innerHTML = ''; items.forEach(it => l.appendChild(card(it))); updateBar();
+  if (items.length > lastN && tab === 'port') { const y = l.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }   // 책을 고르면 위쪽 카드로 올려 보여줌
+  lastN = items.length;
+}
 function updateCard(it) { const old = document.querySelector('.card[data-id="' + it.id + '"]'); if (old) old.replaceWith(card(it)); }
 const endInputs = {};
 // 저장한 책을 홈 화면 기록에 바로 끼워 넣기 (서버에서 다시 불러오기 전에도 보이게)
@@ -1525,7 +1543,7 @@ async function flushSaves() {
       let r; try { r = await api('save', q[0]); } catch (e) { toast('인터넷이 불안해요. 저장 대기 ' + q.length + '건은 폰에 남아 있어요'); setTimeout(flushSaves, 20000); break; }
       if (r && r.error) { toast('저장 오류: ' + r.error + ' (대기 ' + q.length + '건)'); setTimeout(flushSaves, 60000); break; }
       const q2 = savQ(); q2.shift(); savQ(q2);
-      if (!q2.length) { toast(r.duplicate ? '이미 저장된 내용이에요' : '✅ 시트에 저장 완료' + (r.ms ? ' (' + (r.ms / 1000).toFixed(1) + '초)' : '')); setTimeout(ingRefresh, 300); setTimeout(() => { if (home.date === $('#date').value) loadHome(true, true); }, 500); setTimeout(refreshNote, 700); }
+      if (!q2.length) { toast(r.duplicate ? '이미 저장된 내용이에요' : '✅ 시트에 저장 완료' + (r.ms ? ' (' + (r.ms / 1000).toFixed(1) + '초' + (r.tm ? ' · 기록 ' + ((r.tm.write || 0) / 1000).toFixed(1) + ' / 목록 ' + (((r.tm.db || 0) - (r.tm.write || 0)) / 1000).toFixed(1) + ' / 계산 ' + (((r.tm.calc || 0) - (r.tm.db || 0)) / 1000).toFixed(1) : '') + ')' : '')); setTimeout(ingRefresh, 300); setTimeout(() => { if (home.date === $('#date').value) loadHome(true, true); }, 500); setTimeout(refreshNote, 700); }
     }
   } finally { savBusy = false; }
 }
@@ -2061,7 +2079,7 @@ async function noteLoadBooks(date, kid) {
     const GM = { '흘려듣기': '흘려듣기', '집중듣기': '집중듣기' };
     tm.data.items.forEach(it => { const g = GM[it.name]; if (!g) return; const m = r.items.filter(x => x.child === kid && x.gubun === g).reduce((t, x) => t + (x.min || 0), 0); if (m > 0) note.vals[it.i] = m; });
     const GN = { '흘려듣기': '흘려듣기', '집중듣기': '집중듣기', '영어책읽기': '영어책', '한글책읽기': '한글책' };
-    tm.data.items.forEach(it => { const g = GN[it.name]; if (!g || (note.memo[it.i] || '').trim()) return; const bl = r.items.filter(x => x.child === kid && x.gubun === g); if (bl.length) note.memo[it.i] = bl.map(b => b.title + (/듣기/.test(g) && b.min ? ' · ' + fmtMin(b.min) : '')).join('\n'); });
+    tm.data.items.forEach(it => { const g = GN[it.name]; if (!g || (note.memo[it.i] || '').trim()) return; const bl = r.items.filter(x => x.child === kid && x.gubun === g); if (bl.length) note.memo[it.i] = bl.map(b => b.title).join('\n'); });
     note.dirty = true; renderNote(date, kid); toast(md(date) + ' 책벌레를 불러왔어요');
   } catch (e) { toast('불러오지 못했어요. 다시 눌러 주세요'); }
 }
