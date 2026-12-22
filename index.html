@@ -423,7 +423,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v65';
+const APP_VER = 'app v66';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -1554,7 +1554,7 @@ $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = '저장 중…';
   const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: (i.gubun === '집중듣기' && i.status !== 'ing' && Number(i.from) > 0 && Number(i.to) >= Number(i.from)) ? (Number(i.to) - Number(i.from) + 1) : i.pages, span: (Number(i.from) > 0 && Number(i.to) >= Number(i.from)) ? (Number(i.to) - Number(i.from) + 1) : 0, from: Number(i.from) || 0, min: Number(i.min) || 0, rate: i.rate || 0, status: i.status === 'ing' && i.gubun !== '흘려듣기' ? 'ing' : 'done', to: i.status === 'ing' ? (Number(i.to) || 0) : 0 }));
   // 누르면 바로 끝난 것처럼 넘어가고, 시트에는 뒤에서 저장해요 (실패하면 폰에 남겨 두었다가 다시 보내요)
-  const q = savQ(); q.push({ batch: hash(JSON.stringify(payload)), items: payload }); savQ(q);
+  const q = savQ(); q.push({ batch: hash(JSON.stringify(payload)) + '_' + Date.now().toString(36), items: payload }); savQ(q);
   homeAddLocal(payload); items = []; persist(); render(); toast('저장했어요 · 시트에는 뒤에서 넣는 중…');
   flushSaves();
   updateBar();
