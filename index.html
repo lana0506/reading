@@ -298,7 +298,8 @@ table.yg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;t
 .vb .vbh{font-weight:800;font-size:13px;margin:12px 2px 6px;color:var(--tx)}
 .hs{flex:1 1 100%;background:var(--card);border-radius:14px;padding:10px 12px;border-left:5px solid #2f80d6}.hs.c1{border-left-color:#e8845a}.hs .hn{font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px}.hs .hg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.hs .hl{font-size:11.5px;color:var(--sub);white-space:nowrap}.hs .hc b{display:block;font-size:15px;margin-top:2px;white-space:nowrap}.hs .hp{font-size:10.5px;color:var(--sub);min-height:13px;white-space:nowrap}
 .vb .fth{flex:none;width:33px;height:45px;border-radius:3px;background-color:#e1e4e8;background-repeat:no-repeat}
-.nb{margin:10px 12px 0}.nb .er input{width:46px}.nb .er .q{padding:7px 7px;font-size:12.5px}.nb .nh{font-weight:800;font-size:15px;margin:10px 2px 6px}.nb .nbk{font-size:12.5px;color:var(--sub);margin-top:5px;word-break:break-word}.nw .tw th.cs,.nw .tw td.cs{background:#fff7d6}.nb .er{margin-bottom:8px}.nld{width:100%;padding:13px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-weight:700;font-size:15px;margin:2px 0 6px}.nld:disabled{opacity:.6}.nsv{width:100%;padding:15px;border-radius:12px;border:0;background:var(--line);color:var(--sub);font-weight:700;font-size:16px;margin:4px 0 10px}.nsv.dirty{background:var(--ok);color:#fff}
+.nb{margin:10px 12px 0}.nb .er input{width:46px}.nb .er .q{padding:7px 7px;font-size:12.5px}.nb .nh{font-weight:800;font-size:15px;margin:10px 2px 6px}.nb .nbk{font-size:12.5px;color:var(--sub);margin-top:5px;word-break:break-word}.nw .tw th.cs,.nw .tw td.cs{background:#fff7d6}.nb .er{margin-bottom:8px}.ndr{display:flex;gap:8px;align-items:center;margin:6px 0}.ndr button{width:44px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;color:var(--tx)}.ndr input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:center}
+.nld{width:100%;padding:13px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-weight:700;font-size:15px;margin:2px 0 6px}.nld:disabled{opacity:.6}.nsv{width:100%;padding:15px;border-radius:12px;border:0;background:var(--line);color:var(--sub);font-weight:700;font-size:16px;margin:4px 0 10px}.nsv.dirty{background:var(--ok);color:#fff}
 .bst{flex:none;font-size:11px;font-weight:800;background:#FFE699;color:#6b4a00;border-radius:6px;padding:3px 5px;white-space:nowrap}
 .rstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}.rstrip::-webkit-scrollbar{display:none}
 .rstrip button{flex:none;width:62px;border:0;background:none;padding:0;text-align:center;font:inherit}.rstrip .rth{width:56px;height:76px;border-radius:5px;background-color:#e1e4e8;background-repeat:no-repeat;margin:0 auto;border:1px solid #ccc}.rstrip .rtt{font-size:10px;line-height:1.2;margin-top:3px;max-height:2.4em;overflow:hidden;word-break:break-word;color:var(--tx)}
@@ -370,7 +371,6 @@ html,body{overflow-x:hidden;max-width:100%}
     <div id="flowBox"></div>
     <div id="hanBox"></div>
     <div id="engBox"></div>
-    <div id="noteBox"></div>
     <div id="recent"></div>
     <div id="list"></div>
     <div id="ingBox"></div>
@@ -389,6 +389,7 @@ html,body{overflow-x:hidden;max-width:100%}
 </section>
 
 <!-- 통계 -->
+<section id="v-note" class="hide"><div id="noteBox"></div></section>
 <section id="v-stats" class="hide">
   <div id="sBody"></div>
 </section>
@@ -422,7 +423,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v57';
+const APP_VER = 'app v59';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -494,7 +495,7 @@ async function covLoad(d, isbn) {
 $('#clrCover').onclick = () => { covMap = {}; covSave(); toast('표지 기록을 지웠어요'); };
 
 /* ---------- 탭 ---------- */
-const TABS = [['home', '🏠', '홈'], ['port', '📚', '포폴'], ['stats', '📊', '통계'], ['yeon', '➕', '연산'], ['award', '🏆', '상장']];
+const TABS = [['home', '🏠', '홈'], ['port', '📖', '책벌레'], ['note', '📒', '포폴'], ['stats', '📊', '통계'], ['yeon', '➕', '연산'], ['award', '🏆', '상장']];
 let prevTab = 'home';
 $('#gear').onclick = () => { if (tab === 'set') go(cfg ? prevTab : 'set'); else { prevTab = tab; go('set'); } };
 (function () { const n = $('#nav'); TABS.forEach(t => { const b = el('button'); b.dataset.t = t[0]; b.innerHTML = '<span class="ic">' + t[1] + '</span><span>' + t[2] + '</span>'; b.onclick = () => go(t[0]); n.appendChild(b); }); })();
@@ -503,12 +504,12 @@ function go(t) {
   tab = t; stopCam();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('#gear').classList.toggle('on', t === 'set');
-  ['home', 'port', 'stats', 'yeon', 'award', 'set'].forEach(x => $('#v-' + x).classList.toggle('hide', x !== t));
-  const T = { home: '🏠 오늘의 독서', port: '📚 포트폴리오', stats: '📊 통계', yeon: '➕ 연산', award: '🏆 상장·기록', set: '🐣 설정' };
+  ['home', 'port', 'note', 'stats', 'yeon', 'award', 'set'].forEach(x => $('#v-' + x).classList.toggle('hide', x !== t));
+  const T = { home: '🏠 오늘의 독서', port: '📖 책벌레', note: '📒 포트폴리오', stats: '📊 통계', yeon: '➕ 연산', award: '🏆 상장·기록', set: '🐣 설정' };
   $('#ttl').textContent = T[t];
   drawHeader();
   if (t === 'home') loadHome();
-  if (t === 'port') refreshNote();
+  if (t === 'note') refreshNote();
   if (t === 'stats') loadStats();
   if (t === 'yeon') drawYeon();
   if (t === 'award') drawAward();
@@ -526,6 +527,7 @@ function drawHeader() {
   const h = $('#hdx'); h.innerHTML = '';
   if (!cfg) return;
   if (tab === 'home') { if (cfg.names.indexOf(home.kid) < 0) home.kid = cfg.names.indexOf(cur.child) >= 0 ? cur.child : cfg.names[0]; h.appendChild(pills(cfg.names, home.kid, n => { home.kid = n; drawHome(); drawHeader(); }, true)); }
+  if (tab === 'note') h.appendChild(pills(cfg.names, cur.child, n => { cur.child = n; LS.setItem('rec_child', n); refreshNote(); drawHeader(); }, true));
   if (tab === 'stats') h.appendChild(pills(cfg.names, st.kid, n => { st.kid = n; drawStats(); drawHeader(); }, true));
 }
 
@@ -685,7 +687,6 @@ function portShow() {
   if (sub !== 'in') stopCam();
   if (sub === 'plan') loadGroups();
   if (sub === 'vid') drawVid();
-  if (sub === 'in') refreshNote();
   updateBar();
 }
 function drawControls() {
@@ -868,7 +869,7 @@ function card(it) {
   if (it.found !== false && (it.weekly || rd.length || it.state === 'done') && it.isbn) {
     cfg.names.forEach((n, i) => {
       const r = rd.find(x => x.name === n);
-      if (r) tag(n + ' ✓ ' + r.n + '회 · ' + r.last.slice(5).replace('-', '/'), 't' + i);
+      if (r) tag(n + ' ✓ ' + (r.ny != null ? '올해 ' + r.ny + '회 · 최근 ' + (r.ny ? r.last.slice(5).replace('-', '/') : r.last.replace(/-/g, '.')) : r.n + '회 · ' + r.last.slice(5).replace('-', '/')), 't' + i);
       else if (it.isbn) tag(n + ' 안 읽음', 'tn');
     });
   }
@@ -2021,11 +2022,11 @@ function drawEd() {
 }
 
 /* ---------- 포폴 학습노트 (잠수네 '포트폴리오'): 책벌레 불러오기 → 시간 입력 → 저장하면 통계로 ---------- */
-const note = { key: '', vals: null, loaded: false, books: null, dirty: false, rt: null, seq: 0 };
+const note = { date: '', key: '', vals: null, loaded: false, books: null, dirty: false, rt: null, seq: 0 };
 function refreshNote() { clearTimeout(note.rt); note.rt = setTimeout(drawNote, 60); }
 async function drawNote() {
-  const box = $('#noteBox'); if (!box || !cfg || tab !== 'port' || sub !== 'in') return;
-  const date = $('#date').value || today(), kid = cur.child, seq = ++note.seq;
+  const box = $('#noteBox'); if (!box || !cfg || tab !== 'note') return;
+  const date = note.date || today(), kid = cur.child, seq = ++note.seq;
   if (!tm.data) { if (!box.firstChild) box.innerHTML = '<div class="empty">시간 기록을 불러오는 중…</div>'; await loadTime(); if (seq !== note.seq) return; if (!tm.data) { box.innerHTML = '<div class="empty">시간 기록을 불러오지 못했어요.</div>'; return; } }
   const k2 = date + '|' + kid;
   if (note.key !== k2) {
@@ -2049,9 +2050,13 @@ function renderNote(date, kid) {
   const box = $('#noteBox'), D = tm.data; if (!box || !D) return;
   const y = window.scrollY; box.innerHTML = '';
   const wrap = el('div', 'nb');
-  wrap.appendChild(el('div', 'nh', '📒 ' + kid + ' · ' + md(date) + ' 학습노트'));
+  const dr = el('div', 'ndr'), dp = el('button', '', '‹'), dn = el('button', '', '›'), di = el('input'); di.type = 'date'; di.value = date; di.max = today();
+  const setD = v => { if (!v) return; if (note.dirty && !confirm('저장하지 않은 시간이 있어요. 날짜를 바꿀까요?')) { di.value = date; return; } note.date = v; refreshNote(); };
+  dp.onclick = () => setD(addDays(date, -1)); dn.onclick = () => { const v = addDays(date, 1); if (v <= today()) setD(v); }; di.onchange = () => setD(di.value);
+  dr.appendChild(dp); dr.appendChild(di); dr.appendChild(dn); wrap.appendChild(dr);
+  wrap.appendChild(el('div', 'nh', '📒 ' + kid + ' · ' + md(date) + ' 포트폴리오'));
   const ld = el('button', 'nld', '📥 ' + md(date) + ' 책벌레 불러오기'); ld.onclick = () => { ld.disabled = true; noteLoadBooks(date, kid); }; wrap.appendChild(ld);
-  wrap.appendChild(el('div', 'ss', '책벌레(위에서 저장한 책)를 불러온 뒤 시간을 적고 「입력」을 눌러야 시간 통계에 들어가요.'));
+  wrap.appendChild(el('div', 'ss', '책벌레 탭에서 저장한 책을 불러온 뒤 시간을 적고 「입력」을 눌러야 시간 통계에 들어가요.'));
   const GM = { '흘려듣기': '흘려듣기', '집중듣기': '집중듣기', '영어책읽기': '영어책', '한글책읽기': '한글책' };
   const mine = (note.books || []).filter(r => r.child === kid);
   const weekHost = el('div', 'nw'), sv = el('button', 'nsv');
