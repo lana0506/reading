@@ -298,7 +298,7 @@ table.yg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;t
 .vb .vbh{font-weight:800;font-size:13px;margin:12px 2px 6px;color:var(--tx)}
 .hs{flex:1 1 100%;background:var(--card);border-radius:14px;padding:10px 12px;border-left:5px solid #2f80d6}.hs.c1{border-left-color:#e8845a}.hs .hn{font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px}.hs .hg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.hs .hl{font-size:11.5px;color:var(--sub);white-space:nowrap}.hs .hc b{display:block;font-size:15px;margin-top:2px;white-space:nowrap}.hs .hp{font-size:10.5px;color:var(--sub);min-height:13px;white-space:nowrap}
 .vb .fth{flex:none;width:33px;height:45px;border-radius:3px;background-color:#e1e4e8;background-repeat:no-repeat}
-.nb{margin:10px 12px 0}.nb .er input{width:46px}.nb .er .q{padding:7px 7px;font-size:12.5px}.nb .nh{font-weight:800;font-size:15px;margin:10px 2px 6px}.nb .nbk{font-size:12.5px;color:var(--sub);margin-top:5px;word-break:break-word}.nw .tw th.cs,.nw .tw td.cs{background:#fff7d6}.nb .er{margin-bottom:8px}.ndr{display:flex;gap:8px;align-items:center;margin:6px 0}.ndr button{width:44px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;color:var(--tx)}.ndr input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:center}
+.nb{margin:10px 12px 0}.nb .er input{width:46px}.nb .er .q{padding:7px 7px;font-size:12.5px}.nb .nh{font-weight:800;font-size:15px;margin:10px 2px 6px}.nb .nbk{font-size:12.5px;color:var(--sub);margin-top:5px;word-break:break-word}.nw .tw th.cs,.nw .tw td.cs{background:#fff7d6}.nb .er{margin-bottom:8px}.nb .nmm{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;min-height:58px;resize:vertical}.nb .nmt{font-weight:800;font-size:14px;margin:12px 2px 0}.ndr{display:flex;gap:8px;align-items:center;margin:6px 0}.ndr button{width:44px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;color:var(--tx)}.ndr input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:center}
 .nld{width:100%;padding:13px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-weight:700;font-size:15px;margin:2px 0 6px}.nld:disabled{opacity:.6}.nsv{width:100%;padding:15px;border-radius:12px;border:0;background:var(--line);color:var(--sub);font-weight:700;font-size:16px;margin:4px 0 10px}.nsv.dirty{background:var(--ok);color:#fff}
 .bst{flex:none;font-size:11px;font-weight:800;background:#FFE699;color:#6b4a00;border-radius:6px;padding:3px 5px;white-space:nowrap}
 .rstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}.rstrip::-webkit-scrollbar{display:none}
@@ -423,7 +423,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v59';
+const APP_VER = 'app v60';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -2033,6 +2033,8 @@ async function drawNote() {
     const kd = (tm.data.data[kid] || {})[date];
     note.key = k2; note.vals = new Array(8).fill(''); if (kd) kd.forEach((x, i) => { note.vals[i] = x == null ? '' : x; });
     note.loaded = !!kd; note.dirty = false; const c = cget('home_' + date); note.books = c && c.data ? c.data.items : null;
+    note.memo = cget('memo_' + k2) || new Array(9).fill(''); note.memoOk = false;
+    api('memoLoad', { date, child: kid }).then(m => { if (m && m.memo && note.key === k2) { if (!note.dirty) { note.memo = m.memo; } else m.memo.forEach((x, i) => { if (!note.memo[i]) note.memo[i] = x; }); note.memoOk = true; cset('memo_' + k2, note.memo); if (seq === note.seq && !note.dirty) renderNote(date, kid); } }).catch(() => {});
   }
   renderNote(date, kid);
   if (note.loaded) { try { const r = await api('today', { date }); if (seq !== note.seq || r.error) return; note.books = r.items; cset('home_' + date, { data: r, ing: [] }); renderNote(date, kid); } catch (e) {} }
@@ -2043,6 +2045,8 @@ async function noteLoadBooks(date, kid) {
     note.books = r.items; cset('home_' + date, { data: r, ing: [] }); note.loaded = true;
     const GM = { '흘려듣기': '흘려듣기', '집중듣기': '집중듣기' };
     tm.data.items.forEach(it => { const g = GM[it.name]; if (!g) return; const m = r.items.filter(x => x.child === kid && x.gubun === g).reduce((t, x) => t + (x.min || 0), 0); if (m > 0) note.vals[it.i] = m; });
+    const GN = { '흘려듣기': '흘려듣기', '집중듣기': '집중듣기', '영어책읽기': '영어책', '한글책읽기': '한글책' };
+    tm.data.items.forEach(it => { const g = GN[it.name]; if (!g || (note.memo[it.i] || '').trim()) return; const bl = r.items.filter(x => x.child === kid && x.gubun === g); if (bl.length) note.memo[it.i] = bl.map(b => b.title + (/듣기/.test(g) && b.min ? ' · ' + fmtMin(b.min) : '')).join('\n'); });
     note.dirty = true; renderNote(date, kid); toast(md(date) + ' 책벌레를 불러왔어요');
   } catch (e) { toast('불러오지 못했어요. 다시 눌러 주세요'); }
 }
@@ -2077,16 +2081,21 @@ function renderNote(date, kid) {
     const z = el('button', 'q z', '안함'); z.onclick = () => { note.vals[k] = 0; show(); ch(); }; row.appendChild(z);
     const cl = el('button', 'q z', '정정'); cl.onclick = () => { note.vals[k] = ''; show(); ch(); }; row.appendChild(cl);
     r.appendChild(row); show();
-    bl.forEach(b => r.appendChild(el('div', 'nbk', '[' + (b.level || '-') + '] ' + b.title + (b.part ? ' (듣는 중)' : '') + (b.min ? ' · ' + fmtMin(b.min) : ''))));
+    const ta = el('textarea', 'nmm'); ta.rows = 2; ta.placeholder = '<' + it.name + '> 내용을 입력해 주세요.'; ta.value = note.memo[k] || '';
+    ta.oninput = () => { note.memo[k] = ta.value; note.dirty = true; stat(); };
+    r.appendChild(ta);
     wrap.appendChild(r);
   });
+  wrap.appendChild(el('div', 'nmt', 'MEMO (나만 보는 메모)'));
+  const tm9 = el('textarea', 'nmm'); tm9.rows = 3; tm9.placeholder = '<MEMO> 내용을 입력해 주세요.'; tm9.value = note.memo[8] || '';
+  tm9.oninput = () => { note.memo[8] = tm9.value; note.dirty = true; stat(); }; wrap.appendChild(tm9);
   sv.onclick = async () => {
-    if (note.vals.every(x => x === '')) { toast('적은 시간이 없어요'); return; }
+    if (note.vals.every(x => x === '') && !note.memo.some(x => (x || '').trim())) { toast('적은 내용이 없어요'); return; }
     sv.disabled = true; sv.textContent = '저장 중…';
     try {
-      const r = await api('timeSave', { date, child: kid, vals: note.vals });
+      const r = await api('timeSave', { date, child: kid, vals: note.vals, memo: note.memo });
       if (r.error) { toast('저장하지 못했어요'); sv.disabled = false; stat(); return; }
-      const dd = D.data[kid] = D.data[kid] || {}; dd[date] = note.vals.map(x => x === '' ? null : Number(x)); cset('time', D);
+      const dd = D.data[kid] = D.data[kid] || {}; dd[date] = note.vals.map(x => x === '' ? null : Number(x)); cset('time', D); cset('memo_' + date + '|' + kid, note.memo);
       note.dirty = false; sv.disabled = false; stat(); drawWeek(); toast('저장했어요');
     } catch (e) { toast('저장하지 못했어요. 다시 눌러 주세요'); sv.disabled = false; stat(); }
   };
