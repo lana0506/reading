@@ -298,7 +298,7 @@ table.yg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;t
 .vb .vbh{font-weight:800;font-size:13px;margin:12px 2px 6px;color:var(--tx)}
 .hs{flex:1 1 100%;background:var(--card);border-radius:14px;padding:10px 12px;border-left:5px solid #2f80d6}.hs.c1{border-left-color:#e8845a}.hs .hn{font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px}.hs .hg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.hs .hl{font-size:11.5px;color:var(--sub);white-space:nowrap}.hs .hc b{display:block;font-size:15px;margin-top:2px;white-space:nowrap}.hs .hp{font-size:10.5px;color:var(--sub);min-height:13px;white-space:nowrap}
 .vb .fth{flex:none;width:33px;height:45px;border-radius:3px;background-color:#e1e4e8;background-repeat:no-repeat}
-.nb{margin:10px 12px 0}.nb .er input{width:46px}.nb .er .q{padding:7px 7px;font-size:12.5px}.nb .nh{font-weight:800;font-size:15px;margin:10px 2px 6px}.nb .nbk{font-size:12.5px;color:var(--sub);margin-top:5px;word-break:break-word}.nw .tw th.cs,.nw .tw td.cs{background:#fff7d6}.nb .er{margin-bottom:8px}.nb .nmm{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;min-height:58px;resize:vertical}.nb .nmt{font-weight:800;font-size:14px;margin:12px 2px 0}.ndr{display:flex;gap:8px;align-items:center;margin:6px 0}.ndr button{width:44px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;color:var(--tx)}.ndr input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:center}
+.nb{margin:10px 12px 0}.nb .er input{width:46px}.nb .er .q{padding:7px 7px;font-size:12.5px}.nb .nh{font-weight:800;font-size:15px;margin:10px 2px 6px}.nb .nbk{font-size:12.5px;color:var(--sub);margin-top:5px;word-break:break-word}.nw .tw th.cs,.nw .tw td.cs{background:#fff7d6}.nb .er{margin-bottom:8px}.nb .er .in{flex-wrap:nowrap;gap:3px;font-size:13px}.nb .er .in input{width:33px;padding:8px 2px;font-size:15px;flex:none}.nb .er .in .q{padding:8px 4px;font-size:12px;white-space:nowrap;flex:1 1 auto;min-width:0;text-align:center}.nb .nmm{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;min-height:58px;resize:vertical}.nb .nmt{font-weight:800;font-size:14px;margin:12px 2px 0}.ndr{display:flex;gap:8px;align-items:center;margin:6px 0}.ndr button{width:44px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;color:var(--tx)}.ndr input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:center}
 .nld{width:100%;padding:13px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-weight:700;font-size:15px;margin:2px 0 6px}.nld:disabled{opacity:.6}.nsv{width:100%;padding:15px;border-radius:12px;border:0;background:var(--line);color:var(--sub);font-weight:700;font-size:16px;margin:4px 0 10px}.nsv.dirty{background:var(--ok);color:#fff}
 .bst{flex:none;font-size:11px;font-weight:800;background:#FFE699;color:#6b4a00;border-radius:6px;padding:3px 5px;white-space:nowrap}
 .rstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}.rstrip::-webkit-scrollbar{display:none}
@@ -423,7 +423,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v60';
+const APP_VER = 'app v62';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -645,7 +645,7 @@ function drawHome() {
     });
   }
   const rows = d.items.filter(r => home.kid === '전체' || r.child === home.kid);
-  if (!rows.length) { L.insertAdjacentHTML('beforeend', '<div class="empty">이 날 다 읽은 책이 없어요.<br>아래 📚 포폴에서 바코드를 찍어 보세요.</div>'); return; }
+  if (!rows.length) { L.insertAdjacentHTML('beforeend', '<div class="empty">이 날 다 읽은 책이 없어요.<br>아래 📖 책벌레에서 바코드를 찍어 보세요.</div>'); return; }
   // 구분별(한글책 / 영어책 / 집중듣기 …)로 나눠서 보여주기
   const order = cfg.gubun.concat(Array.from(new Set(rows.map(r => r.gubun))).filter(g => cfg.gubun.indexOf(g) < 0));
   order.forEach(g => {
@@ -1515,16 +1515,30 @@ $('#photoIn').onchange = async e => {
     if (code) { lastCode = ''; onScan(code); } else toast('바코드를 못 찾았어요. 더 밝고 가깝게 찍어 보세요');
   } catch (err) { toast('사진을 읽지 못했어요'); }
 };
+function savQ(v) { if (v) { LS.setItem('rec_savq', JSON.stringify(v)); return v; } try { return JSON.parse(LS.getItem('rec_savq') || '[]'); } catch (e) { return []; } }
+let savBusy = false;
+async function flushSaves() {
+  if (savBusy) return; savBusy = true;
+  try {
+    for (;;) {
+      const q = savQ(); if (!q.length) break;
+      let r; try { r = await api('save', q[0]); } catch (e) { toast('인터넷이 불안해요. 저장 대기 ' + q.length + '건은 폰에 남아 있어요'); setTimeout(flushSaves, 20000); break; }
+      if (r && r.error) { toast('저장 오류: ' + r.error + ' (대기 ' + q.length + '건)'); setTimeout(flushSaves, 60000); break; }
+      const q2 = savQ(); q2.shift(); savQ(q2);
+      if (!q2.length) { toast(r.duplicate ? '이미 저장된 내용이에요' : '✅ 시트에 저장 완료' + (r.ms ? ' (' + (r.ms / 1000).toFixed(1) + '초)' : '')); setTimeout(ingRefresh, 300); setTimeout(() => { if (home.date === $('#date').value) loadHome(true, true); }, 500); setTimeout(refreshNote, 700); }
+    }
+  } finally { savBusy = false; }
+}
+setTimeout(flushSaves, 1500); window.addEventListener('online', flushSaves);
 $('#saveBtn').onclick = async () => {
   if (!items.length) return;
   if (items.some(i => !i.title.trim())) { toast('제목이 비어 있는 책이 있어요'); return; }
   const b = $('#saveBtn'); b.disabled = true; b.textContent = '저장 중…';
   const payload = items.map(i => ({ date: $('#date').value, child: i.child, gubun: i.gubun, isbn: i.isbn, title: i.title.trim(), author: (i.author || '').trim(), publisher: (i.publisher || '').trim(), level: i.level, kind: i.kind, pages: (i.gubun === '집중듣기' && i.status !== 'ing' && Number(i.from) > 0 && Number(i.to) >= Number(i.from)) ? (Number(i.to) - Number(i.from) + 1) : i.pages, span: (Number(i.from) > 0 && Number(i.to) >= Number(i.from)) ? (Number(i.to) - Number(i.from) + 1) : 0, from: Number(i.from) || 0, min: Number(i.min) || 0, rate: i.rate || 0, status: i.status === 'ing' && i.gubun !== '흘려듣기' ? 'ing' : 'done', to: i.status === 'ing' ? (Number(i.to) || 0) : 0 }));
-  try {
-    const r = await api('save', { batch: hash(JSON.stringify(payload)), items: payload });
-    if (r.error) toast('저장 오류: ' + r.error);
-    else { if (!r.duplicate) homeAddLocal(payload); items = []; persist(); render(); setTimeout(ingRefresh, 600); setTimeout(() => { if (home.date === $('#date').value) loadHome(true, true); }, 800); setTimeout(refreshNote, 900); toast(r.duplicate ? '이미 저장된 내용이에요' : (r.saved ? r.saved + '권 저장' : '') + (r.saved && r.ing ? ' · ' : '') + (r.ing ? '읽는 중 ' + r.ing + '권' : '') + ' 했어요'); }
-  } catch (e) { toast('저장하지 못했어요. 목록은 그대로 남아 있어요'); }
+  // 누르면 바로 끝난 것처럼 넘어가고, 시트에는 뒤에서 저장해요 (실패하면 폰에 남겨 두었다가 다시 보내요)
+  const q = savQ(); q.push({ batch: hash(JSON.stringify(payload)), items: payload }); savQ(q);
+  homeAddLocal(payload); items = []; persist(); render(); toast('저장했어요 · 시트에는 뒤에서 넣는 중…');
+  flushSaves();
   updateBar();
 };
 
@@ -2041,6 +2055,7 @@ async function drawNote() {
 }
 async function noteLoadBooks(date, kid) {
   try {
+    for (let n = 0; n < 40 && savQ().length; n++) { if (n === 0) toast('방금 저장한 책을 시트에 넣는 중…'); flushSaves(); await new Promise(r => setTimeout(r, 1500)); }
     const r = await api('today', { date }); if (r.error) throw new Error('x');
     note.books = r.items; cset('home_' + date, { data: r, ing: [] }); note.loaded = true;
     const GM = { '흘려듣기': '흘려듣기', '집중듣기': '집중듣기' };
