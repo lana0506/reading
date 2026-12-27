@@ -27,6 +27,7 @@ header h1{font-size:20px;margin:0 0 6px;padding-right:44px}
 #pc .pt{display:flex;gap:6px;padding:8px 12px 0}#pc .pt button{flex:1;border:0;border-radius:10px;background:var(--line);padding:10px 4px;font-size:15px;font-weight:700}#pc .pt button.on{background:#1f2937;color:#fff}#pc .pg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px 24px}#pc .th{position:relative;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;aspect-ratio:645/975}#pc .th img{width:100%;height:100%;object-fit:contain;display:block}#pc .th i{position:absolute;left:4px;bottom:3px;font-style:normal;font-size:11px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:1px 6px}
 #pcv{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#pcv .vb{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}#pcv .vb b{flex:1;text-align:center;font-size:15px}#pcv .vb button{border:0;border-radius:10px;background:var(--line);padding:9px 12px;font-size:15px}#pcv .vb .go{background:#1f2937;color:#fff;font-weight:800}#pcv .vc{flex:1;overflow:auto;display:flex;justify-content:center;background:#e5e7eb;padding:10px}#pcv .vc img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);align-self:flex-start}
 @media print{#prt .pg img.pcp{display:block;margin:0 auto;max-width:100%;max-height:245mm;width:auto;height:auto}}
+#wkp{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}#wkp .bx{background:#fff;border-radius:20px;padding:16px 14px 12px;max-width:380px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.3)}#wkp h2{margin:0 0 2px;font-size:19px;line-height:1.3;text-align:center}#wkp .sb{text-align:center;color:#666;font-size:13px;margin:0 0 8px}#wkp .ls{overflow:auto;-webkit-overflow-scrolling:touch;flex:1;scrollbar-width:none}#wkp .ls::-webkit-scrollbar{display:none}#wkp .sec{font-weight:800;font-size:14px;margin:10px 0 4px;color:#b45309}#wkp label.bk{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line);line-height:1.35}#wkp label.bk input{flex:none;width:22px;height:22px;margin-top:1px}#wkp label.bk b{display:block;font-size:15px}#wkp label.bk small{color:#777;font-size:12px}#wkp label.bk.ck b{text-decoration:line-through;color:#999}#wkp button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:800;margin-top:10px;background:#1f2937;color:#fff}#wkp .dn{text-align:center;padding:8px;font-weight:800;color:#2e7d32}
 #gear.on{background:var(--line)}
 .hide{display:none!important}
 /* 하단 탭 */
@@ -434,7 +435,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v77';
+const APP_VER = 'app v78';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -519,7 +520,7 @@ function refOpen(title, body) {
   ov.appendChild(bar); ov.appendChild(c); document.body.appendChild(ov);
 }
 $('#lvBtn').onclick = () => refOpen('📊 영어 레벨 비교표', (bar, c) => {
-  const im = document.createElement('img'); im.src = 'level.jpg?v=' + APP_VER; im.alt = '영어 레벨 비교표';
+  const im = document.createElement('img'); im.src = 'level.jpg?v=' + encodeURIComponent(APP_VER); im.alt = '영어 레벨 비교표'; im.onerror = () => { if (!im.dataset.f) { im.dataset.f = 1; im.src = 'level.jpg.jpg?v=' + encodeURIComponent(APP_VER); } };   // 파일 이름이 level.jpg.jpg로 올라가 있어도 보이게
   const zs = [100, 260, 420]; let zi = 0; const ap = () => { im.style.width = zs[zi] + '%'; };
   const mk = (t, f) => { const bt = el('button', '', t); bt.onclick = f; bar.appendChild(bt); };
   mk('－', () => { zi = Math.max(0, zi - 1); ap(); }); mk('＋', () => { zi = Math.min(zs.length - 1, zi + 1); ap(); });
@@ -533,7 +534,7 @@ $('#qtBtn').onclick = () => refOpen('💬 잠수네 명언 130', (bar, c) => {
 let pcData = null, pcSet = LS.getItem('pc_set') || 'lo';
 async function pcLoad() {
   if (pcData) return pcData;
-  const r = await fetch('print.json?v=' + APP_VER); if (!r.ok) throw new Error('no file'); pcData = await r.json(); return pcData;
+  let r = await fetch('print.json?v=' + encodeURIComponent(APP_VER)); if (!r.ok) r = await fetch('print.json.json?v=' + encodeURIComponent(APP_VER)); if (!r.ok) throw new Error('no file'); pcData = await r.json(); return pcData;
 }
 function pcPrint(src) {
   const old = $('#prt'); if (old) old.remove();
@@ -1128,6 +1129,60 @@ function drawJh(B) {
   if (!jhSyn) { jhSyn = true; jhSync().then(ok => { if (ok && awView === 'jh' && tab === 'award' && !document.activeElement.matches('.jhr input')) drawAward(true); }); }
 }
 const SKULL = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".12"/><path d="M60 8C32 8 16 28 16 52c0 14 6 24 16 31v14c0 5 4 9 9 9h38c5 0 9-4 9-9V83c10-7 16-17 16-31C104 28 88 8 60 8z" fill="#fff" stroke="#222" stroke-width="4" stroke-linejoin="round"/><ellipse cx="42" cy="54" rx="13" ry="15" fill="#222"/><ellipse cx="78" cy="54" rx="13" ry="15" fill="#222"/><circle cx="46" cy="49" r="5" fill="#fff"/><circle cx="82" cy="49" r="5" fill="#fff"/><circle cx="38" cy="59" r="2.2" fill="#fff"/><circle cx="74" cy="59" r="2.2" fill="#fff"/><ellipse cx="27" cy="72" rx="7" ry="4.5" fill="#ff9db3" opacity=".8"/><ellipse cx="93" cy="72" rx="7" ry="4.5" fill="#ff9db3" opacity=".8"/><path d="M60 68c-5 0-7 6-4 8h8c3-2 1-8-4-8z" fill="#222"/><path d="M42 88q18 10 36 0" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/><path d="M50 91v14M60 93v15M70 91v14" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M84 14l10-8 2 13zM96 14l12 4-8 8z" fill="#ff5d8f" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/><circle cx="95" cy="15" r="3.5" fill="#c2185b"/></svg>';
+
+/* ---------- 매주 팝업: 이번 주 위클리(초2~초4) ∩ 베스트(초2~초4) 겹치는 책 · 빌린 책 체크 · 못 빌린 책은 다음 주에 한 번 더 ---------- */
+const wkLs = () => { try { return JSON.parse(LS.getItem('wk_done') || '{}'); } catch (e) { return {}; } };
+let wkTm = {}, wkSyn = false;
+function wkSet(k, on) {
+  const a = wkLs(); if (on) a[k] = 1; else delete a[k]; try { LS.setItem('wk_done', JSON.stringify(a)); } catch (e) {}
+  clearTimeout(wkTm[k]); wkTm[k] = setTimeout(() => { try { api('kvSave', { k: 'wd|' + k, v: on ? '1' : '' }); } catch (e) {} }, 600);
+}
+async function wkSync() { try { const r = await api('kvLoad'); if (r && r.map) { const o = {}; Object.keys(r.map).forEach(k => { if (k.indexOf('wd|') === 0) o[k.slice(3)] = 1; }); try { LS.setItem('wk_done', JSON.stringify(o)); } catch (e) {} } } catch (e) {} }
+function wkInfo(ds) {   // ds = 'YYYY-MM-DD' → 1월이 1개월차, 1~7일=1주 … 22일~=4주
+  const y = Number(ds.slice(0, 4)), m = Number(ds.slice(5, 7)), d = Number(ds.slice(8, 10)), wk = Math.min(4, Math.ceil(d / 7));
+  return { key: y + '-' + String(m).padStart(2, '0') + '-' + wk, mo: m, wk: wk };
+}
+function wkOverlap(info) {
+  const W = plan.W || 4, bestI = new Set(), bestN = new Set(), out = {};
+  plan.rows.forEach(r => { if (/^초[234]/.test(r.g) && /베스트/.test(r.g)) { if (r.i) bestI.add(r.i); if (r.nt) bestN.add(r.nt); } });
+  plan.rows.forEach(r => {
+    if (!/^초[234]/.test(r.g) || /베스트/.test(r.g) || !r.b || Math.ceil(r.b / W) !== info.mo || ((r.b - 1) % W) + 1 !== info.wk) return;
+    if (!((r.i && bestI.has(r.i)) || (r.nt && bestN.has(r.nt)))) return;
+    const k = r.nt || r.i; if (!k) return; if (!out[k]) out[k] = { k: k, t: r.t, a: r.a, lv: r.lv, g: new Set() }; out[k].g.add(r.g);
+  });
+  return Object.keys(out).map(k => out[k]);
+}
+async function wkCheck(tries) {
+  try {
+    if ($('#wkp')) return;
+    if ($('#jhp') && (tries || 0) < 20) { setTimeout(() => wkCheck((tries || 0) + 1), 3000); return; }
+    const t = today(); if (LS.getItem('wk_skip') === t) return;
+    if (!(await ensurePlan()) || !plan.rows) return;
+    if (!wkSyn) { wkSyn = true; await wkSync(); }
+    const cu = wkInfo(t), dt = new Date(Date.UTC(Number(t.slice(0, 4)), Number(t.slice(5, 7)) - 1, Number(t.slice(8, 10))) - 7 * 86400000), pv = wkInfo(dt.toISOString().slice(0, 10));
+    const cl = wkOverlap(cu), pl = wkOverlap(pv), done = wkLs();
+    const curLeft = cl.filter(x => !done[cu.key + '|' + x.k]), prevLeft = pl.filter(x => !done[pv.key + '|' + x.k]);
+    if (!curLeft.length && !prevLeft.length) return;
+    const ov = el('div'); ov.id = 'wkp'; const bx = el('div', 'bx'); ov.appendChild(bx);
+    bx.appendChild(el('h2', '', '📚 이번 주 도서관 가기'));
+    bx.appendChild(el('div', 'sb', '위클리(초2~초4) + 베스트(초2~초4) 겹치는 책 · 빌린 책은 체크해 주세요'));
+    const ls = el('div', 'ls'), foot = el('div', 'dn'); bx.appendChild(ls);
+    const upd = () => { const d2 = wkLs(), left = cl.concat(prevLeft.map(x => Object.assign({ pk: 1 }, x))).filter(x => !d2[(x.pk ? pv.key : cu.key) + '|' + x.k]); foot.textContent = left.length ? '' : '🎉 다 빌렸어요! 이제 이 팝업은 안 떠요'; };
+    const sec = (title, arr, key) => {
+      if (!arr.length) return; ls.appendChild(el('div', 'sec', title));
+      arr.forEach(x => {
+        const lb = el('label', 'bk'), cb = document.createElement('input'), tx = el('div'); cb.type = 'checkbox'; cb.checked = !!done[key + '|' + x.k]; lb.classList.toggle('ck', cb.checked);
+        cb.onchange = () => { wkSet(key + '|' + x.k, cb.checked); lb.classList.toggle('ck', cb.checked); upd(); };
+        tx.appendChild(el('b', '', (x.lv ? '[' + x.lv + '] ' : '') + x.t)); tx.appendChild(el('small', '', [x.a, Array.from(x.g).join('·') + ' 위클리 + 베스트'].filter(Boolean).join(' · '))); lb.appendChild(cb); lb.appendChild(tx); ls.appendChild(lb);
+      });
+    };
+    sec('📌 이번 주 (' + cu.mo + '월 ' + cu.wk + '주차)', cl, cu.key);
+    sec('↩️ 지난주에 못 빌린 책', prevLeft, pv.key);
+    bx.appendChild(foot); upd();
+    const cl2 = el('button', '', '닫기 (오늘은 그만 보기)'); cl2.onclick = () => { LS.setItem('wk_skip', t); ov.remove(); };
+    bx.appendChild(cl2); document.body.appendChild(ov);
+  } catch (e) {}
+}
 async function jhCheck() {
   try {
     if (!jhSyn) { jhSyn = true; await jhSync(); }
@@ -2629,7 +2684,7 @@ function expNotice() {
 }
 
 init();
-setTimeout(ingRefresh, 1200); setTimeout(jhCheck, 1800);
+setTimeout(ingRefresh, 1200); setTimeout(jhCheck, 1800); setTimeout(wkCheck, 2600);
 setTimeout(() => { try { engLoad(); } catch (e) {} }, 2500);   // 영어책 목록을 앱을 켜고 조금 뒤 미리 불러 둠(검색할 때 기다리지 않게)
 (function () { try { if (/[?&]ys=/.test(location.search)) setTimeout(() => showAns(location.href), 300); } catch (e) {} })();
 setInterval(() => { try { if (tab === 'home' && !document.hidden && cfg && home.data) loadHome(true, true); } catch (e) {} }, 30000);
