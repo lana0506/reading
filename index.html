@@ -435,7 +435,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 const $ = s => document.querySelector(s);
 const LS = window.localStorage;
-const APP_VER = 'app v78';
+const APP_VER = 'app v79';
 let cfg = null, tab = 'home', sub = 'in';
 let items = [];
 try { items = JSON.parse(LS.getItem('rec_pending') || '[]').map(i => Object.assign(i, { state: i.state === 'loading' ? 'miss' : i.state })); } catch (e) { items = []; }
@@ -2508,8 +2508,28 @@ function serIndex(d) {
   G.forEach(g => { g.titles = g.ts.size; g.ts = null; });
   d.sg = G; return G;
 }
+// 제목이 완전히 같지 않아도(예: "More The Band" ↔ "More Patterned Stories A: The Band") 단어가 모두 들어 있는 책을 찾음
+function engFuzzy(d, title, author, pub, pages) {
+  const ws = String(title).toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
+  if (ws.length < 2) return null;
+  const na = normJs(author), np = normJs(pub), cand = new Map();
+  for (let i = 0; i < d.it.length; i++) {
+    const nt = d.nt[i]; if (!ws.every(w => nt.indexOf(w) >= 0)) continue;
+    const r = d.it[i], tw = String(r[1]).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (!ws.every(w => tw.indexOf(w) >= 0)) continue;   // 낱말 단위로도 모두 있어야 함
+    let sc = ws.length / tw.length;
+    const ra = normJs(r[3]); if (na && ra && (ra === na || ra.indexOf(na) >= 0 || na.indexOf(ra) >= 0)) sc += 2;
+    const rp = normJs(r[4]); if (np && rp && (rp === np || rp.indexOf(np) >= 0 || np.indexOf(rp) >= 0)) sc += 0.5;
+    if (pages && Number(r[5]) === Number(pages)) sc += 1;
+    const k = d.nt[i], o = cand.get(k); if (!o || sc > o[0]) cand.set(k, [sc, r]);
+  }
+  if (!cand.size) return null;
+  const L = [...cand.values()].sort((x, y) => y[0] - x[0]);
+  if (L.length === 1 || L[0][0] - L[1][0] >= 0.3) return L[0][1];   // 하나뿐이거나 확실히 더 맞을 때만
+  return null;
+}
 function engFill(it, d) {
-  const r = hanMatch(d, it.title, it.author, it.publisher, it.pages); if (!r) return false;
+  const r = hanMatch(d, it.title, it.author, it.publisher, it.pages) || engFuzzy(d, it.title, it.author, it.publisher, it.pages); if (!r) return false;
   let ch = false;
   if (!it.level && r[0]) { it.level = r[0]; ch = true; }
   if (!it.pages && r[5]) { it.pages = r[5]; ch = true; }
